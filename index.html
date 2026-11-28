@@ -111,7 +111,7 @@
   details { margin-top: 8px; font-size: 13px; }
   summary { cursor: pointer; color: var(--muted); font-size: 12px; }
   .facts { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
-  .facts li { display: grid; grid-template-columns: 6.5em 1fr; gap: 8px; line-height: 1.45; }
+  .facts li { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 8px; line-height: 1.45; }
   .facts .k { color: var(--muted); font-size: 12px; padding-top: 1px; }
   .facts .v b { font-weight: 500; }
   .facts .cmp { display: block; color: var(--muted); font-size: 12px; }
@@ -130,6 +130,7 @@
   .agetbl tr:first-child th { color: var(--muted); font-size: 12px; }
   .agetbl td.g { color: var(--good); font-weight: 500; } .agetbl td.b { color: var(--bad); font-weight: 500; }
   .agetbl { font-variant-numeric: tabular-nums; }
+  .agetbl td { white-space: nowrap; }  /* '5개'·'15명'이 숫자와 단위로 갈라지지 않게 */
   .tip { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font-size: 12px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.15); transform: translateY(-28px); }
   .err { padding: 24px; color: var(--bad); }
   .home-box { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 13px; }
@@ -180,7 +181,7 @@
   .sheet .bar .svc svg { width: 15px; height: 15px; flex: none; }
   .sheet .bar .svc .nm { font-family: "Jua", -apple-system, sans-serif; font-size: 14px; color: var(--acc); margin-right: 2px; }
   .sheet .bar .iconbtn { background: rgba(255,255,255,.12); border-color: transparent; color: #fff; }
-  .sheet .body { padding: 16px; display: grid; gap: 16px; }
+  .sheet .body { padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }  /* 안의 긴 내용이 화면 폭을 넘기지 않게 */
   .iconbtn { font: inherit; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; width: 36px; height: 36px; padding: 0; cursor: pointer; color: var(--fg); }
   .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .actions a, .actions button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; font: inherit; font-size: 13px; text-decoration: none; color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 0 4px; background: var(--panel); cursor: pointer; }
@@ -277,10 +278,10 @@
     .ccard .ch, .ccard .fl { font-size: 11px; }
     .crow .cic { display: none; } .crow .cv b { font-size: 14px; }
   }
-  .facts.full li { grid-template-columns: 7em 1fr; }
+  .facts.full li { grid-template-columns: 7em minmax(0, 1fr); }
   .evdoc { margin-top: 6px; font-size: 13px; }
-  .evdoc .tip { margin: 8px 0 0; padding: 8px 12px; border-radius: 0 8px 8px 0; border-left: 2px solid var(--neu); background: var(--bg); color: var(--fg); }
-  .evdoc .tip b { color: var(--fg) !important; font-weight: 500; }
+  .evdoc .evtip { margin: 8px 0 0; padding: 8px 12px; border-radius: 0 8px 8px 0; border-left: 2px solid var(--neu); background: var(--bg); color: var(--fg); }
+  .evdoc .evtip b { color: var(--fg) !important; font-weight: 500; }  /* 지도 말풍선 .tip(줄바꿈 금지)과 이름이 겹쳐 화면이 옆으로 밀렸던 것(2026-11-28) */
   .srcnote { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); line-height: 1.7; }
   .srcnote b { display: block; font-weight: 500; color: var(--fg); margin-bottom: 2px; }
   .srcnote div { display: grid; grid-template-columns: 11em 1fr; gap: 8px; }
@@ -837,7 +838,7 @@ async function loadEvDoc(box) {
   try {
     tipsLoad = tipsLoad || fetch(at(`dc_tips.json?v=${EV_V}`)).then((res) => { if (!res.ok) throw new Error(res.status); return res.json(); });
     const tips = (await tipsLoad)[box.dataset.ev] || [];
-    box.innerHTML = `<div class="tip"><b>보완 권고</b>${tips.map(([a, x]) => `<div>· <b>${esc(a)}</b>: ${esc(x)}</div>`).join('')}</div>`;
+    box.innerHTML = `<div class="evtip"><b>보완 권고</b>${tips.map(([a, x]) => `<div>· <b>${esc(a)}</b>: ${esc(x)}</div>`).join('')}</div>`;
   } catch (e) { tipsLoad = null; box.textContent = '보완 권고 내용을 불러오지 못했어요. 아래 영역별 평가 전문에서 확인해 주세요.'; }
 }
 // 유치원 특성화 활동 프로그램 목록(kg_sp.json: {id: [[[영역, 이름, 월 부담금, 주당 횟수]] × 만3·4·5]}) — 상세를 처음 열 때 한 번 받는다
