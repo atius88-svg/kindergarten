@@ -112,10 +112,12 @@ jobs:
         id: build
         continue-on-error: true   # 실패해도 받은 데이터는 커밋(배포 화면은 예전 그대로)
         run: python3 src/build.py
-      - name: 어린이집 기관별 정적 페이지(d/) 빌드 — dc.json을 쓰므로 index.html 빌드 다음, sitemap.xml에 d/ 주소 덧붙임
+      - name: 어린이집 기관별 정적 페이지(d/) 빌드 — 앱 상세 화면(index.html)을 그대로 찍어냄, sitemap.xml에 d/ 주소 덧붙임(약 3분)
         id: dcpages
         continue-on-error: true
-        run: python3 scripts/build_dc_pages.py
+        run: |
+          npm install --no-save --no-package-lock --silent jsdom@26
+          node scripts/build_dc_pages.js
       - name: 바뀐 게 있으면 커밋
         id: commit
         run: |
