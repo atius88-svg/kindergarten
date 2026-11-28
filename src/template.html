@@ -131,6 +131,8 @@
   .agetbl td.g { color: var(--good); font-weight: 500; } .agetbl td.b { color: var(--bad); font-weight: 500; }
   .agetbl { font-variant-numeric: tabular-nums; }
   .agetbl td { white-space: nowrap; }  /* '5개'·'15명'이 숫자와 단위로 갈라지지 않게 */
+  .agetbl th:first-child { min-width: 3.8em; word-break: keep-all; }  /* '만 3세'는 한 줄, '영아 혼합(0~2세)'처럼 긴 이름은 띄어쓰기에서 줄바꿈(한 줄 고정하면 표가 화면을 넘음) */
+  @media (max-width: 420px) { .agetbl th, .agetbl td { padding: 3px 4px; } }
   .tip { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font-size: 12px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.15); transform: translateY(-28px); }
   .err { padding: 24px; color: var(--bad); }
   .home-box { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 13px; }
@@ -882,20 +884,21 @@ function spAvgTxt(r, a) {  // 같은 구·같은 유형에서 특성화 활동�
 }
 function dcEval(r) {
   if (r.평가완료 == null) return null;
+  const ymP = r.평가연월 ? `(${r.평가연월})` : '';  // 평가 날짜가 빈 곳(경기 일부)은 '(null)' 대신 생략
   if (!r.평가완료) return { cls: 'b', lab: '아직 없음', txt: '아직 평가를 받지 않았어요. 새로 문을 연 곳일 수 있어요.', note: EVAL_NOTE_NEW };
   const old = r.평가 === 'A' || r.평가 === 'B' || (r.평가연월 || '9999') < '2024-07';
-  if (r.평가 === 'A') return { cls: 'g', old, lab: '충족 (개편평가 전)', txt: `<b>평가 완료</b>(${r.평가연월}) (개편평가 전) · 총평 “<b>모든 영역 충족</b>”`, note: EVAL_NOTE_OLD };
-  if (r.평가 === 'B') return { cls: 'n', old, lab: '일부 보완 (개편평가 전)', txt: `<b>평가 완료</b>(${r.평가연월}) (개편평가 전) · 총평 “<b>대부분 충족</b>”, 일부 보완할 점이 있었어요.`, note: EVAL_NOTE_OLD };
-  if (old) return { cls: '', old, lab: `'${ymTxt(r.평가연월)} (개편평가 전)`, txt: `<b>평가 완료</b>(${r.평가연월}) (개편평가 전)`, note: EVAL_NOTE_OLD };
+  if (r.평가 === 'A') return { cls: 'g', old, lab: '충족 (개편평가 전)', txt: `<b>평가 완료</b>${ymP} (개편평가 전) · 총평 “<b>모든 영역 충족</b>”`, note: EVAL_NOTE_OLD };
+  if (r.평가 === 'B') return { cls: 'n', old, lab: '일부 보완 (개편평가 전)', txt: `<b>평가 완료</b>${ymP} (개편평가 전) · 총평 “<b>대부분 충족</b>”, 일부 보완할 점이 있었어요.`, note: EVAL_NOTE_OLD };
+  if (old) return { cls: '', old, lab: `${r.평가연월 ? "'" + ymTxt(r.평가연월) + ' ' : ''}(개편평가 전)`, txt: `<b>평가 완료</b>${ymP} (개편평가 전)`, note: EVAL_NOTE_OLD };
   const n = r.평가보완;  // 종합의견 속 '다만, …' 보완 권고 수(scripts/fetch_dc_eval.py → build.py), 결과서를 못 받았으면 null
   if (n != null) {
     // 순서: 평가 완료 줄 → (보완 권고) → 설명 → ▶ 영역별 평가 전문 보기(펼친 끝에 '포털에서 보기')
     const tail = `<span class="cmp">${EVAL_NOTE_NEW}</span><details class="evfull" data-full="${esc(r.id)}"><summary>영역별 평가 전문 보기</summary><div class="body">불러오는 중…</div></details>`;
     return n === 0
-      ? { cls: 'g', old, lab: '보완 권고 없음', txt: `<b>평가 완료</b>(${r.평가연월}) · <b>보완 권고 없음</b>${tail}`, note: '' }
-      : { cls: 'n', old, lab: `보완 권고 ${n}건`, txt: `<b>평가 완료</b>(${r.평가연월}) · <b>보완 권고 ${n}건</b><div class="evdoc" data-ev="${esc(r.id)}">불러오는 중…</div>${tail}`, note: '' };
+      ? { cls: 'g', old, lab: '보완 권고 없음', txt: `<b>평가 완료</b>${ymP} · <b>보완 권고 없음</b>${tail}`, note: '' }
+      : { cls: 'n', old, lab: `보완 권고 ${n}건`, txt: `<b>평가 완료</b>${ymP} · <b>보완 권고 ${n}건</b><div class="evdoc" data-ev="${esc(r.id)}">불러오는 중…</div>${tail}`, note: '' };
   }
-  return { cls: '', old, lab: `'${ymTxt(r.평가연월)}`, txt: `<b>평가 완료</b>(${r.평가연월})`, note: EVAL_NOTE_NEW };
+  return { cls: '', old, lab: r.평가연월 ? `'${ymTxt(r.평가연월)}` : '평가 완료', txt: `<b>평가 완료</b>${ymP}`, note: EVAL_NOTE_NEW };
 }
 function dcBadges(r) {
   const out = [];
@@ -903,7 +906,7 @@ function dcBadges(r) {
   if (w) out.push([w.cls, ICON.wait + `${w.who ? w.who.replace('만 ', '') + ' ' : ''}대기 ${w.v}명`, w.lab, `입소 대기 신청 아동 수${w.who ? ` (${w.who})` : ' (전체 나이)'} · 서울 상위 25%는 ${WAIT_P75[w.i]}명 이상 · 중복 신청 포함`]);
   if (r.연장반 != null) out.push(r.연장반 > 0 ? ['g', ICON.moon + `연장반 ${r.연장반}개`, `${r.연장아동}명`, '19:30 이후 연장보육반 · 이용 아동 수'] : ['b', ICON.moon + '연장반', '없음', '연장보육반']);
   const f = r.충원율;
-  out.push([f >= 95 ? 'b' : f < 70 ? 'g' : '', ICON.kids + `${r.원아수}/${r.정원}명`, f >= 95 ? '꽉 참' : f < 70 ? '여유' : '', '현원/정원 · 꽉 찬 곳은 대기가 있을 가능성이 높아요']);
+  if (r.정원 && f != null) out.push([f >= 95 ? 'b' : f < 70 ? 'g' : '', ICON.kids + `${r.원아수}/${r.정원}명`, f >= 95 ? '꽉 참' : f < 70 ? '여유' : '', '현원/정원 · 꽉 찬 곳은 대기가 있을 가능성이 높아요']);
   if (r.차량운영여부 === '운영') out.push(['bus-on', ICON.bus + '차량', '', '통학차량 운영']);
   else if (r.차량운영여부 === '미운영') out.push(['n', ICON.bus + '차량', '없음', '통학차량 없음 · 직접 등·하원해야 해요']);
   const ts = headCmp(r, '교사1인당원아');
@@ -941,7 +944,8 @@ function dcDescribe(r) {
   }
   const f = r.충원율;
   if (f >= 95) tags.push(['b', '자리 거의 없음']);
-  facts.push(['자리·대기', `정원 ${r.정원}명 중 <b>${r.원아수}명</b>이 다녀요(${f}%). ${f >= 95 ? '거의 꽉 차서 <b>대기가 있을 가능성이 높아요.</b>' : f < 70 ? '자리에 <b>여유가 있는 편</b>이에요.' : ''}`,
+  if (!r.정원 || f == null) facts.push(['자리·대기', `지금 <b>${r.원아수 || 0}명</b>이 다녀요. 정원은 공개 자료에 없어요.`, '내 순번은 아이사랑(childcare.go.kr)에서 확인할 수 있어요.', '']);  // 정원 0·충원율 없음(육아종합지원센터 등): '(null%)·여유' 문구 대신
+  else facts.push(['자리·대기', `정원 ${r.정원}명 중 <b>${r.원아수}명</b>이 다녀요(${f}%). ${f >= 95 ? '거의 꽉 차서 <b>대기가 있을 가능성이 높아요.</b>' : f < 70 ? '자리에 <b>여유가 있는 편</b>이에요.' : ''}`,
     '내 순번은 아이사랑(childcare.go.kr)에서 확인할 수 있어요.', f >= 95 ? 'b' : f < 70 ? 'g' : '']);
   if (r.대기) {
     const tot = r.대기[7], w = waitOf(r);
@@ -1017,7 +1021,7 @@ function describe(r) {
         const p = cap ? Math.round(kids / cap * 100) : null;
         return `<tr><th>${l}</th><td>${n}개</td><td>${cap}명</td><td>${kids}명</td><td class="${seatCls(p)}">${p == null ? '-' : p + '%'}</td></tr>`;
       }).join('')}</table>`;
-      facts.push(['나이별 반', tbl, `올해 만든 반 기준이에요.${r.인가정원 && r.인가정원 !== r.정원 ? ` 교육청 인가 정원은 ${r.인가정원}명인데, 올해는 반을 ${r.정원}명분만 열었어요.` : ''}`, '']);
+      facts.push(['나이별 반', tbl, `올해 만든 반 기준이에요.${r.인가정원 && r.정원 != null && r.인가정원 !== r.정원 ? ` 교육청 인가 정원은 ${r.인가정원}명인데, 올해는 반을 ${r.정원}명분만 열었어요.` : ''}`, '']);
     }
   }
   if (RCRT.r[r.id]) {

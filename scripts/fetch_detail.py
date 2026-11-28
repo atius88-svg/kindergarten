@@ -1,6 +1,6 @@
 """유치원알리미 유치원별 요약·안전 화면 → src/data/kg_detail.json (주소·전화·홈페이지·통학차량 대수·CCTV 수).
 
-SEO 기관별 페이지(scripts/build_pages.py)에 쓰는 값. OPEN API에는 대수·설치수가 없어서
+앱 상세·검색 페이지(scripts/build_detail_pages.js)에 쓰는 값. OPEN API에는 대수·설치수가 없어서
 유치원알리미 상세 화면 두 탭을 유치원마다 받는다. 로그인·인증키 불필요.
 - 요약 탭 POST /kinderMt/kinderSummary.do  ittId=유치원코드 → 지도 스크립트 변수(전화·주소·홈페이지)
 - 안전 탭 POST /kinderMt/kinderSafetyManagement.do → 표 '통학차량 현황', 'CCTV 설치 현황'의 마지막 행
