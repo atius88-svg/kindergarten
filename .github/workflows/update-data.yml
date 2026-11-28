@@ -114,6 +114,15 @@ jobs:
         run: |
           npm install --no-save --no-package-lock --silent jsdom@26
           node scripts/build_detail_pages.js
+      - name: 검색 페이지 자동 점검(휴대폰 폭 390px 크롬) — 옆으로 넘침·깨진 글자(undefined·null·NaN)·빠진 내용·JS 오류(약 12분)
+        id: check
+        continue-on-error: true   # 문제가 있어도 커밋은 하고, 아래 요약에서 실패 알림 이슈를 만듦
+        timeout-minutes: 30
+        run: |
+          ok=0
+          node scripts/check_pages.js k || ok=1
+          node scripts/check_pages.js d || ok=1
+          exit $ok
       - name: 바뀐 게 있으면 커밋
         id: commit
         run: |
@@ -148,6 +157,7 @@ jobs:
             어린이집 포털 값 합치기=${{ steps.dcmerge.outcome }}
             index.html 빌드=${{ steps.build.outcome }}
             검색 페이지(k/·d/) 빌드=${{ steps.pages.outcome }}
+            검색 페이지 점검=${{ steps.check.outcome }}
             공유 미리보기 빌드=${{ steps.share.outcome }}
             커밋=${{ steps.commit.outcome }}
             예약 실행 유지=${{ steps.keepalive.outcome }}

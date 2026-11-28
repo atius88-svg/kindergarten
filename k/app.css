@@ -104,7 +104,9 @@
   .agetbl tr:first-child th { color: var(--muted); font-size: 12px; }
   .agetbl td.g { color: var(--good); font-weight: 500; } .agetbl td.b { color: var(--bad); font-weight: 500; }
   .agetbl { font-variant-numeric: tabular-nums; }
-  .agetbl td, .agetbl th:first-child { white-space: nowrap; }  /* '5개'·'15명'이 숫자와 단위로 갈라지지 않게 */
+  .agetbl td { white-space: nowrap; }  /* '5개'·'15명'이 숫자와 단위로 갈라지지 않게 */
+  .agetbl th:first-child { min-width: 3.8em; word-break: keep-all; }  /* '만 3세'는 한 줄, '영아 혼합(0~2세)'처럼 긴 이름은 띄어쓰기에서 줄바꿈(한 줄 고정하면 표가 화면을 넘음) */
+  @media (max-width: 420px) { .agetbl th, .agetbl td { padding: 3px 4px; } }
   .tip { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font-size: 12px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.15); transform: translateY(-28px); }
   .err { padding: 24px; color: var(--bad); }
   .home-box { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 13px; }
