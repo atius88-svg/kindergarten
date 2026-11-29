@@ -78,6 +78,10 @@ for row in DCJ['rows']:
 import math, statistics
 
 
+# 어린이집 API가 좌표를 모를 때 넣는 값(서울시청) — 이 좌표로 온 곳은 어느 구든 '0m'로 보여서 주소로 다시 찾는다(2026-11-29 16곳)
+PLACEHOLDER = {(37.56647, 126.977963)}
+
+
 def fix_coords(J, addr_of, what):
     ci = {c: i for i, c in enumerate(J['cols'])}
     by_gu = {}
@@ -92,7 +96,8 @@ def fix_coords(J, addr_of, what):
         for x in rs:
             dk = dist(x)
             addr = addr_of(x, ci)
-            if dk > lim and addr:
+            placeholder = (x[ci['위도']], x[ci['경도']]) in PLACEHOLDER  # 공공 API가 좌표를 모를 때 넣는 서울시청 좌표
+            if (dk > lim or placeholder) and addr:
                 print(f'{what} 좌표 의심: {x[ci["id"]]} {x[ci["유치원명"]]} ({gu}, 가운데서 {dk:.0f}km) → {gu} 가운데로, 화면에서 주소로 다시 찾음')
                 J['fix'].append([str(x[ci['id']]), addr])
                 x[ci['위도']], x[ci['경도']] = round(mla, 6), round(mlo, 6)

@@ -54,9 +54,13 @@
   .side { display: flex; flex-direction: column; border-left: 1px solid var(--line); background: var(--panel); min-height: 0; }
   .side header { padding: 16px; border-bottom: 1px solid var(--line); display: grid; gap: 12px; }
   .side h1 { font-size: 18px; margin: 0; }
-  .controls { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-  .controls > * { grid-column: span 2; min-width: 0; height: 36px; }
-  .controls > #age, .controls > #dcage, .controls > #type { grid-column: span 3; }
+  /* 위치·조건: 알약 버튼 한 줄(폰에선 옆으로 밀어 봄). 나머지 조건·우리 집은 '필터' 시트 */
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .controls > button, .controls > select, .cond > summary { flex: none; height: 38px; border-radius: 999px; padding: 0 14px; font-size: 13px; font-weight: 500; border: 1px solid #cfd6d2; background: var(--panel); color: var(--fg); cursor: pointer; }
+  .controls > select { -webkit-appearance: none; appearance: none; padding-right: 28px; background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2369736d' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center; }
+  .controls > button.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .controls > #age, .controls > #dcage { border: 1.5px solid var(--brand); font-weight: 700; order: 1; }
+  .controls > #r { order: 2; } .controls > .cond { order: 3; } .controls > #gu { order: 4; } .controls > #type { order: 5; }
   .find { position: relative; margin: 0; }
   .find > .ic { position: absolute; left: 12px; top: 12px; color: var(--muted); pointer-events: none; }
   .find input { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; height: 40px; padding: 8px 12px 8px 36px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--fg); }
@@ -70,9 +74,16 @@
   button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
   button.primary { background: var(--brand); color: #fff; border-color: var(--brand); cursor: pointer; }
   .summary { color: var(--muted); }
-  .intro { position: relative; margin: 8px 16px 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg2, #f6f7f5); font-size: 13px; line-height: 1.6; }
-  .intro ol { margin: 6px 0 10px; padding-left: 18px; }
-  .intro li b, .intro > b { font-weight: 600; }
+  .intro { position: relative; margin: 12px 16px 4px; padding: 12px 14px; border: 1px solid #efe3bf; border-radius: 14px; background: #fffdf5; font-size: 13px; line-height: 1.55; display: grid; gap: 8px; }
+  .intro .intro-t { font-size: 15px; font-weight: 800; color: var(--brand); }
+  .intro p { margin: 0; padding-right: 24px; color: #3a443f; }
+  .intro p b { color: var(--fg); }
+  .intro-key { display: grid; gap: 7px; background: var(--panel); border: 1px solid #ece6d2; border-radius: 10px; padding: 10px; }
+  .intro-key > div { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 1.45; color: #3a443f; }
+  .intro-key .k { flex: none; width: 62px; text-align: center; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 3px 0; }
+  .intro-key .k.g { background: #e3f4ea; color: #17653a; } .intro-key .k.b { background: #fde8e6; color: #a1261b; } .intro-key .k.m { background: #e9ecea; color: #3f4843; }
+  .intro-key small { color: var(--muted); font-size: 11px; }
+  .intro-btns button { height: 38px; border-radius: 10px; padding: 0 12px; font-size: 13px; cursor: pointer; }
   .intro-btns { display: flex; gap: 8px; flex-wrap: wrap; }
   .intro-x { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; border: 0; background: none; font-size: 18px; color: var(--muted); cursor: pointer; justify-content: center; }
   .guide { margin: 8px 16px 16px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
@@ -168,6 +179,7 @@
   .cond-row small { color: var(--muted); font-size: 12px; }
   .cond-reset { justify-self: start; font: inherit; font-size: 12px; background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; padding: 0; }
   .more { margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .more-btn small { color: var(--muted); font-weight: 400; margin-left: 4px; }
   .more-btn { display: block; width: calc(100% - 32px); margin: 12px 16px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--fg); font: inherit; font-weight: 500; cursor: pointer; }
   .sheet { position: fixed; inset: 0; z-index: 50; background: rgba(20, 24, 22, .45); display: flex; justify-content: flex-end; }
   .sheet[hidden] { display: none; }
@@ -326,6 +338,68 @@
   body[data-mode="dc"] .kg-only, body[data-mode="kg"] .dc-only { display: none !important; }
   .kmark.hide { display: none; }
   .facts a { color: inherit; }
+  /* 지도 위 점 모양 설명·지도 크게 */
+  .maplegend { position: absolute; left: 12px; top: 12px; z-index: 20; display: grid; gap: 4px; padding: 6px 10px; border-radius: 8px; background: rgba(255,255,255,.95); box-shadow: 0 1px 4px rgba(0,0,0,.12); font-size: 11px; color: #1d2420; pointer-events: none; }
+  .maplegend span { display: flex; align-items: center; gap: 6px; }
+  .mk { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .mk.pub { background: var(--brand); } .mk.pri { background: #fff; border: 2.5px solid var(--brand); }
+  .kmark.pub { background: var(--brand); }
+  .kmark.pri { background: #fff; border: 4px solid var(--brand); }
+  .kmark.pri.out { border-width: 2px; }
+  .mapbig { display: none; position: absolute; right: 12px; bottom: 12px; z-index: 20; height: 36px; border: 0; border-radius: 999px; padding: 0 14px; background: #fff; color: var(--brand); font-size: 13px; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,.18); cursor: pointer; }
+  /* 필터 시트: '필터' 알약을 누르면 아래에서 올라옴(PC는 오른쪽 목록 자리) */
+  .cond { border: 0; padding: 0; margin: 0; flex: none; }
+  .cond > summary { white-space: nowrap; }
+  @media (min-width: 801px) { .side { overflow: auto; } .side .list { overflow: visible; flex: none; } }
+  .cond > summary { display: inline-flex; align-items: center; gap: 5px; list-style: none; }
+  .cond > summary::-webkit-details-marker { display: none; }
+  .cond > summary small { display: inline-grid; place-items: center; min-width: 18px; height: 18px; border-radius: 9px; background: var(--brand); color: #fff; font-size: 11px; font-weight: 700; }
+  .cond > summary small:empty { display: none; }
+  .cond.on > summary { border: 1.5px solid var(--brand); font-weight: 700; }
+  .cond[open]::before { content: ''; position: fixed; inset: 0; z-index: 59; background: rgba(18,26,22,.5); }
+  .cond[open] > .cond-grid { position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; max-height: 82vh; overflow: auto; margin: 0; padding: 4px 16px 0; background: var(--panel); border-radius: 20px 20px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,.18); gap: 12px; }
+  @media (min-width: 801px) { .cond[open] > .cond-grid { left: auto; width: 420px; top: 66px; max-height: none; border-radius: 0; } }
+  .cond-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; background: var(--panel); padding: 10px 0 4px; }
+  .cond-head b { font-size: 18px; font-weight: 800; }
+  .cond-head .intro-x { position: static; width: 44px; height: 44px; }
+  .cond-row { font-size: 14px; } .cond-row input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--brand); }
+  .cond-foot { position: sticky; bottom: 0; display: grid; grid-template-columns: 96px 1fr; gap: 8px; padding: 12px 0 16px; background: var(--panel); border-top: 1px solid var(--line); }
+  .cond-foot button { height: 48px; border-radius: 12px; font-size: 15px; cursor: pointer; }
+  .cond-foot .primary { font-weight: 700; }
+  /* 목록 머리·카드 */
+  .listhead { padding: 14px 16px 2px; font-size: 16px; }
+  .listhead b { font-weight: 800; } .listhead small { font-size: 12px; color: var(--muted); margin-left: 4px; }
+  .list { padding: 8px 12px 96px; display: grid; gap: 10px; align-content: start; }
+  .item { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); padding: 14px; display: grid; gap: 10px; }
+  .item:hover, .item.on { background: var(--panel); border-color: var(--brand); }
+  .item.meta { border: 0; }
+  .item .nm { display: grid; gap: 2px; min-width: 0; }
+  .item .name { font-size: 16px; font-weight: 700; line-height: 1.3; }
+  .item .nm .kind { font-size: 12px; color: var(--muted); }
+  .item .cbtn { height: 40px; padding: 0 12px; border-radius: 10px; font-weight: 700; color: var(--brand); flex: none; }
+  .item .cbtn[aria-pressed="true"] { color: #fff; }
+  .kgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .kc { background: #f3f5f4; border-radius: 10px; padding: 8px 10px; display: grid; gap: 1px; min-width: 0; }
+  .kc.t-g { background: #eaf5ee; }
+  .kc .kk { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kc .kv { font-size: 18px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .kc .kv small { font-size: 12px; font-weight: 500; margin-left: 1px; }
+  .kc .kv .na { font-size: 13px; font-weight: 500; color: var(--muted); }
+  .kc .ks { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kc .ks.g { color: #17653a; font-weight: 700; } .kc .ks.b { color: var(--bad); font-weight: 700; } .kc .ks.n { color: #a8640a; font-weight: 700; }
+  .subl { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 6px; }
+  .subl i { font-style: normal; } .subl .n { color: #a5600a; font-weight: 700; }
+  .item .tags { margin-top: 0; }
+  .tag.m0 { color: #3f4843; background: #e9ecea; border-color: transparent; }
+  .aibox { border: 1.5px solid var(--brand-acc); background: #f3fbf7; border-radius: 12px; padding: 10px 12px; display: grid; gap: 8px; }
+  body[data-mode="kg"] .aibox { background: #fffbef; }
+  .aih { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .aih span { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; }
+  .aih small { font-size: 11px; color: #1d6b4f; background: #fff; border: 1px solid #c4e8d9; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+  .aig { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
+  .aig > div { display: grid; gap: 1px; font-size: 13px; min-width: 0; }
+  .aig span { font-size: 11px; color: var(--muted); }
+  .aig b { font-weight: 700; } .aig em { font-style: normal; color: var(--muted); font-size: 12px; }
   @media (max-width: 800px) {
     html, body { height: auto; }
     body { padding-bottom: 80px; }
@@ -334,7 +408,11 @@
     .brand svg { width: 30px; height: 30px; }
     .brand .b2 { font-size: 21px; }
     .topbar .mode button { padding: 7px 11px; font-size: 13px; }
-    #map { height: 55vh; }
+    #map { height: 32vh; min-height: 200px; transition: height .25s ease; }
+    body.mapbig #map { height: 68vh; }
+    .mapbig { display: inline-flex; }
+    .controls { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+    .controls::-webkit-scrollbar { display: none; }
     .side { border-left: 0; border-top: 1px solid var(--line); }
     .list { overflow: visible; }
   }
@@ -349,22 +427,22 @@
   <div class="mode" role="group" aria-label="유치원 또는 어린이집"><button type="button" data-mode="kg" aria-pressed="true">유치원</button><button type="button" data-mode="dc" aria-pressed="false">어린이집</button></div>
 </header>
 <div class="app">
-  <div class="mapbox"><div id="map"></div><div class="mapsum" id="mapsum"></div><button type="button" id="research" hidden><i data-ic="redo"></i>이 지역에서 다시 찾기</button></div>
+  <div class="mapbox"><div id="map"></div><div class="mapsum" id="mapsum"></div>
+    <div class="maplegend" aria-label="지도 점 모양">
+      <span><i class="mk pub"></i>국공립</span>
+      <span class="kg-only"><i class="mk pri"></i>사립</span>
+      <span class="dc-only"><i class="mk pri"></i>민간</span>
+      <span class="dc-only"><i class="mk" style="background:#e08a00"></i>가정</span>
+      <span class="dc-only"><i class="mk" style="background:#8a5cc2"></i>직장·법인</span>
+    </div>
+    <button type="button" id="mapbig" class="mapbig" aria-pressed="false"><i data-ic="expand"></i><span>지도 크게</span></button><button type="button" id="research" hidden><i data-ic="redo"></i>이 지역에서 다시 찾기</button></div>
   <aside class="side">
     <header>
-      <div class="legend maplegend">
-        <span><i class="dot" style="background:var(--pub)"></i>국공립</span>
-        <span class="kg-only"><i class="dot" style="background:var(--pri)"></i>사립</span>
-        <span class="dc-only"><i class="dot" style="background:var(--pri)"></i>민간</span>
-        <span class="dc-only"><i class="dot" style="background:#e08a00"></i>가정</span>
-        <span class="dc-only"><i class="dot" style="background:#8a5cc2"></i>직장·법인</span>
-      </div>
       <form class="find" id="find" role="search" autocomplete="off"><i data-ic="search" class="find-ic"></i><input id="find-q" type="search" placeholder="이름으로 찾기" enterkeyhint="search" aria-label="유치원·어린이집 이름 검색"><div class="find-res" id="find-res" hidden></div></form>
       <div class="controls">
         <button class="primary" id="me" type="button"><i data-ic="locate"></i>내 위치</button>
         <select id="gu" aria-label="구 선택"></select>
         <select id="r" aria-label="반경">
-          <option value="1">1km</option><option value="2" selected>2km</option><option value="3">3km</option><option value="5">5km</option>
         </select>
         <select id="age" class="kg-only" aria-label="아이 나이">
           <option value="0">만 3세</option><option value="1">만 4세</option><option value="2">만 5세</option>
@@ -375,56 +453,58 @@
         <select id="type" aria-label="유형">
           <option value="">전체</option><option value="국공립">국공립</option><option value="사립">사립</option>
         </select>
-      </div>
-      <details class="cond" id="cond"><summary><i data-ic="home"></i>우리 집·조건 <small id="cond-n">설정 안 함</small></summary>
-        <div class="cond-grid">
-          <div class="cond-row"><div class="line"><b>우리 집</b></div>
-      <div class="home-box" id="home-box">
-        <div class="home-cur" id="home-cur"></div>
-        <form class="home-form" id="home-form"><input id="home-q" type="search" placeholder="주소나 아파트 이름" enterkeyhint="search" aria-label="우리 집 주소 검색"><button class="primary" type="submit">찾기</button></form>
-        <div class="home-res" id="home-res"></div>
-        <div class="home-acts"><button type="button" id="home-here">지금 기준 위치를 우리 집으로</button><button type="button" id="home-del" hidden>삭제</button></div>
-        <p class="home-hint">우리 집은 이 휴대폰(브라우저)에만 저장되고, 다음에 열 때 여기서 시작해요.</p>
-      </div>
-          </div>
-          <div class="cond-row"><div class="line"><b>조건</b></div></div>
-          <div class="cond-row dc-only"><label class="line"><input type="checkbox" id="f-eval"> 평가 받은 곳만</label></div>
-          <div class="cond-row dc-only"><label class="line"><input type="checkbox" id="f-ext"> 연장보육반(19:30 이후) 있는 곳만</label><small>어린이집 기본 운영은 대부분 07:30~19:30이에요.</small></div>
-          <div class="cond-row dc-only"><label class="line"><input type="checkbox" id="f-night"> 야간연장형(밤늦게까지) 만</label></div>
-          <div class="cond-row"><label class="line"><input type="checkbox" id="f-room"> 자리 여유 있는 곳만 (정원의 90% 미만)</label><small class="dc-only">정원 대비 현원 기준이에요.</small><small class="kg-only">고른 나이 반(없으면 혼합반) 기준이에요.</small></div>
-          <div class="cond-row dc-only"><div class="line">입소 대기 <select id="f-wait" aria-label="입소 대기 상한">
-            <option value="">상관없음</option><option value="0">없는 곳</option><option value="5">5명</option><option value="10">10명</option><option value="20">20명</option><option value="50">50명</option>
-          </select> 이하</div><small>위에서 고른 나이(전체면 모든 나이 합) 기준이에요.</small></div>
-          <div class="cond-row kg-only"><label class="line"><input type="checkbox" id="f-next"> 내년 자리 있을 것 같은 곳만</label><small>내년 모집요강 정원 − 올라올 아이로 추정해요(1자리 이상).</small></div>
-          <div class="cond-row kg-only"><div class="line">저녁 <select id="f-close" aria-label="운영 종료 시간">
-            <option value="">상관없음</option><option value="1080">6시</option><option value="1110">6시 반</option><option value="1140">7시</option><option value="1170">7시 반</option><option value="1200">8시</option><option value="1260">9시</option>
-          </select> 까지 맡아주는 곳</div><small id="f-close-avg"></small></div>
-          <div class="cond-row kg-only"><div class="line">한 달 원비 <select id="f-cost" aria-label="원비 상한">
-            <option value="">상관없음</option><option value="0">무상(0원)</option><option value="50000">5만원</option><option value="100000">10만원</option><option value="150000">15만원</option><option value="200000">20만원</option><option value="250000">25만원</option><option value="300000">30만원</option><option value="400000">40만원</option>
-          </select> 이하</div><small id="f-cost-avg"></small></div>
-          <div class="cond-row kg-only"><div class="line">한 반 <select id="f-cls" aria-label="한 반 인원 상한">
-            <option value="">상관없음</option><option value="10">10명</option><option value="12">12명</option><option value="15">15명</option><option value="18">18명</option><option value="20">20명</option><option value="25">25명</option>
-          </select> 이하</div><small id="f-cls-avg"></small></div>
-          <div class="cond-row"><label class="line"><input type="checkbox" id="f-bus"> 통학차량 있는 곳만</label></div>
-          <button class="cond-reset" type="button" id="f-reset">조건 모두 지우기</button>
+        <details class="cond" id="cond"><summary><i data-ic="filter"></i>필터 <small id="cond-n"></small></summary>
+          <div class="cond-grid" role="dialog" aria-label="필터와 우리 집"><div class="cond-head"><b>필터</b><button type="button" class="intro-x" id="cond-x" aria-label="필터 닫기">×</button></div>
+            <div class="cond-row"><div class="line"><b>우리 집</b></div>
+        <div class="home-box" id="home-box">
+          <div class="home-cur" id="home-cur"></div>
+          <form class="home-form" id="home-form"><input id="home-q" type="search" placeholder="주소나 아파트 이름" enterkeyhint="search" aria-label="우리 집 주소 검색"><button class="primary" type="submit">찾기</button></form>
+          <div class="home-res" id="home-res"></div>
+          <div class="home-acts"><button type="button" id="home-here">지금 기준 위치를 우리 집으로</button><button type="button" id="home-del" hidden>삭제</button></div>
+          <p class="home-hint">우리 집은 이 휴대폰(브라우저)에만 저장되고, 다음에 열 때 여기서 시작해요.</p>
         </div>
-      </details>
+            </div>
+            <div class="cond-row"><div class="line"><b>조건</b></div></div>
+            <div class="cond-row dc-only"><label class="line"><input type="checkbox" id="f-eval"> 평가 받은 곳만</label></div>
+            <div class="cond-row dc-only"><label class="line"><input type="checkbox" id="f-ext"> 연장보육반(19:30 이후) 있는 곳만</label><small>어린이집 기본 운영은 대부분 07:30~19:30이에요.</small></div>
+            <div class="cond-row dc-only"><label class="line"><input type="checkbox" id="f-night"> 야간연장형(밤늦게까지) 만</label></div>
+            <div class="cond-row"><label class="line"><input type="checkbox" id="f-room"> 자리 여유 있는 곳만 (정원의 90% 미만)</label><small class="dc-only">정원 대비 현원 기준이에요.</small><small class="kg-only">고른 나이 반(없으면 혼합반) 기준이에요.</small></div>
+            <div class="cond-row dc-only"><div class="line">입소 대기 <select id="f-wait" aria-label="입소 대기 상한">
+              <option value="">상관없음</option><option value="0">없는 곳</option><option value="5">5명</option><option value="10">10명</option><option value="20">20명</option><option value="50">50명</option>
+            </select> 이하</div><small>위에서 고른 나이(전체면 모든 나이 합) 기준이에요.</small></div>
+            <div class="cond-row kg-only"><label class="line"><input type="checkbox" id="f-next"> 내년 자리 있을 것 같은 곳만</label><small>내년 모집요강 정원 − 올라올 아이로 추정해요(1자리 이상).</small></div>
+            <div class="cond-row kg-only"><div class="line">저녁 <select id="f-close" aria-label="운영 종료 시간">
+              <option value="">상관없음</option><option value="1080">6시</option><option value="1110">6시 반</option><option value="1140">7시</option><option value="1170">7시 반</option><option value="1200">8시</option><option value="1260">9시</option>
+            </select> 까지 맡아주는 곳</div><small id="f-close-avg"></small></div>
+            <div class="cond-row kg-only"><div class="line">한 달 원비 <select id="f-cost" aria-label="원비 상한">
+              <option value="">상관없음</option><option value="0">무상(0원)</option><option value="50000">5만원</option><option value="100000">10만원</option><option value="150000">15만원</option><option value="200000">20만원</option><option value="250000">25만원</option><option value="300000">30만원</option><option value="400000">40만원</option>
+            </select> 이하</div><small id="f-cost-avg"></small></div>
+            <div class="cond-row kg-only"><div class="line">한 반 <select id="f-cls" aria-label="한 반 인원 상한">
+              <option value="">상관없음</option><option value="10">10명</option><option value="12">12명</option><option value="15">15명</option><option value="18">18명</option><option value="20">20명</option><option value="25">25명</option>
+            </select> 이하</div><small id="f-cls-avg"></small></div>
+            <div class="cond-row"><label class="line"><input type="checkbox" id="f-bus"> 통학차량 있는 곳만</label></div>
+            <div class="cond-foot"><button type="button" id="f-reset">초기화</button><button type="button" class="primary" id="cond-done">결과 보기</button></div>
+          </div>
+        </details>
+      </div>
     </header>
     <div class="intro" id="intro" hidden>
       <button type="button" class="intro-x" id="intro-x" aria-label="안내 닫기">×</button>
-      <b>처음 오셨나요?</b>
-      <ol>
-        <li><b>위치</b>를 정하면 반경 안 <span class="noun">유치원</span>을 가까운 순으로 보여 줘요.</li>
-        <li><b>아이 나이</b>를 고르면 그 나이 반 기준으로 비용·자리를 비교해요.</li>
-        <li>카드를 누르면 자세히, <b>비교</b>를 누르면 3곳까지 나란히 봐요.</li>
-      </ol>
-      <div class="intro-btns"><button type="button" class="primary" id="intro-me"><i data-ic="locate"></i>내 위치로 보기</button><button type="button" id="intro-home"><i data-ic="home"></i>우리 집 정하기</button></div>
+      <b class="intro-t">처음 오셨나요?</b>
+      <p>공시 데이터를 매달 모아, <b>학부모의 언어로</b> 분석·설명해요</p>
+      <div class="intro-key">
+        <div><span class="k g">강점</span><span>오래 근무한 선생님 비율·선생님 1명당 아이 수 등 지역 평균보다 뚜렷이 좋은 점</span></div>
+        <div><span class="k b">참고·유의</span><span>새로 온 선생님 비율·입소 대기 등 상담 때 미리 확인하면 좋은 점 <small>(주황은 다른 곳과 다른 점)</small></span></div>
+        <div><span class="k m">기본 안심</span><span>평균과 뚜렷한 차이가 없으면 ‘평균 수준 운영’으로 안내해요</span></div>
+      </div>
+      <div class="intro-btns"><button type="button" class="primary" id="intro-how">숫자 읽는 법</button><button type="button" id="intro-home"><i data-ic="home"></i>우리 집 정하기</button></div>
     </div>
+    <div class="listhead" id="listhead"></div>
     <div class="list" id="list"></div>
     <details class="guide"><summary>보는 법 · 출처</summary>
       <div class="summary" id="summary"></div>
       <div class="legend">
-        <span><span class="g">초록</span> 학부모에게 좋은 점 · <span class="b">빨강</span> 확인해볼 점 · <span class="n">주황</span> 다른 곳과 다른 점<span class="dc-only"> · 연한 초록 칩은 평가결과서에 나온 특색 활동</span></span>
+        <span><span class="g">초록</span> 학부모에게 좋은 점 · <span class="b">빨강</span> 확인해볼 점 · <span class="n">주황</span> 다른 곳과 다른 점 · 회색 ‘평균 수준 운영’은 평균과 뚜렷한 차이가 없는 곳<span class="dc-only"> · 연한 초록 칩은 평가결과서에 나온 특색 활동</span></span>
       </div>
       <div class="icons kg-only"><span><i data-ic="won"></i>월 비용</span><span><i data-ic="kids"></i>원아 수</span><span><i data-ic="cls"></i>한 반 인원</span><span><i data-ic="tch"></i>선생님 1명 : 아이</span><span><i data-ic="clock"></i>운영시간</span><span><i data-ic="bus"></i>통학차량</span></div>
       <div class="icons dc-only"><span><i data-ic="wait"></i>입소 대기</span><span><i data-ic="moon"></i>연장보육반</span><span><i data-ic="kids"></i>현원/정원</span><span><i data-ic="bus"></i>통학차량</span><span><i data-ic="tch"></i>선생님 1명 : 아이</span><span><i data-ic="star"></i>평가</span></div>
@@ -531,7 +611,11 @@ const ICON = {
   route: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>',
   check: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
   plus: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
-  back: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>'
+  back: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>',
+  filter: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>',
+  expand: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/></svg>',
+  shrink: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6"/><path d="M20 10h-6V4"/><path d="m14 10 7-7"/><path d="m3 21 7-7"/></svg>',
+  doc: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/></svg>'
 };
 const AGE_LAB = ['만 3세', '만 4세', '만 5세', '혼합반', '특수반'];
 // 고른 나이의 반 현황: 연령별 = [[반 수, 정원, 원아] × (만3, 만4, 만5, 혼합, 특수)]
@@ -1093,7 +1177,7 @@ const km = (a, b, c, d) => {
   return 2 * R * Math.asin(Math.sqrt(x));
 };
 
-const S = { lat: null, lng: null, sel: null, cmp: {} };
+const S = { lat: null, lng: null, sel: null, cmp: {}, rad: { kg: 2, dc: 1 } };
 // 모드: 주소의 ?m=dc|kg(어린이집 주소 dc/가 ../?m=dc로 넘김) > 마지막으로 본 모드 > 유치원
 const MAIL = 'kindermap2026@gmail.com';  // 정정 요청·문의 받는 주소(상세 '자료 기준' 아래, 보는 법·출처, k/ 페이지)
 let MODE = (() => {
@@ -1154,7 +1238,8 @@ function drawCondHints() {
   document.getElementById('f-cost-avg').textContent = `서울 평균(만 ${a + 3}세): 사립 월 ${won(Math.round(pri || 0))} · 공립 ${(pub || 0) < 5000 ? '대부분 0원' : '월 ' + won(Math.round(pub))}. ${COST_BASIS} 공시 기준.`;
   document.getElementById('f-cls-avg').textContent = `서울 평균 한 반: 사립 ${Math.round(AVG['사립'].학급당원아.m)}명 · 공립 ${Math.round(AVG['국공립'].학급당원아.m)}명`;
   const n = condCount();
-  document.getElementById('cond-n').textContent = n ? `${n}개 적용 중` : '설정 안 함';
+  document.getElementById('cond-n').textContent = n ? String(n) : '';
+  document.getElementById('cond').classList.toggle('on', n > 0);
 }
 function saveCond() { try { localStorage.setItem('kg-cond', JSON.stringify(condVal())); } catch (e) {} }
 function loadCond() {
@@ -1185,6 +1270,10 @@ async function start() {
     $('gu').value = gus.includes(g) ? g : '';
     const types = MODE === 'dc' ? DC_TYPES : ['국공립', '사립'];
     $('type').innerHTML = '<option value="">전체</option>' + types.map((x) => `<option>${x}</option>`).join('');
+    // 반경: 어린이집은 걸어서 다니는 곳이라 500m~3km·기본 1km(2km면 100곳 넘는 동네가 많음), 유치원은 1~5km·기본 2km
+    const rads = MODE === 'dc' ? [0.5, 1, 2, 3] : [1, 2, 3, 5];
+    $('r').innerHTML = rads.map((v) => `<option value="${v}">${v < 1 ? v * 1000 + 'm' : v + 'km'}</option>`).join('');
+    $('r').value = String(S.rad[MODE]);
     document.body.dataset.mode = MODE;
     $('brand-noun').textContent = NOUN();
     document.querySelectorAll('#intro .noun').forEach((el) => { el.textContent = NOUN(); });
@@ -1224,7 +1313,10 @@ async function start() {
     if (marks.has(r.id)) return marks.get(r.id);
     const el = document.createElement('div');
     el.className = 'kmark';
-    el.style.background = isDC(r) ? DC_COLOR[r.유형] : r.유형 === '국공립' ? 'var(--pub)' : 'var(--pri)';
+    // 국공립은 꽉 찬 점, 사립·민간은 속이 빈 점(색이 아닌 모양으로 구분 — 빨강·초록은 '평균 대비'에만 씀)
+    if (r.유형 === '국공립') el.classList.add('pub');
+    else if (!isDC(r) || r.유형 === '민간') el.classList.add('pri');
+    else el.style.background = DC_COLOR[r.유형];
     el.title = r.유치원명;
     const lab = document.createElement('span');
     lab.className = 'klab';
@@ -1279,16 +1371,82 @@ async function start() {
   }
 
   // 목록: 처음 PAGE곳만 그리고 '더 보기'로 이어 그린다(반경 5km면 어린이집이 500곳 넘음)
-  const PAGE = 40;
+  const PAGE = 10;  // 한 번에 10곳씩(카드가 커져서) — 나머지는 '더 보기'
   const badgeHTML = (r) => badges(r).map(([c, t, lab, tip]) => `<span class="badge ${c}"${tip ? ` title="${esc(tip)}"` : ''}>${t}${lab ? ` <small>${lab}</small>` : ''}</span>`).join('') + busBadge(r);
+  // 목록 카드: 핵심 숫자 3칸(큰 글씨) → 어린이집은 평가결과서 AI 정리 → 보조 정보 한 줄 → 특징 태그(없으면 회색 '평균 수준 운영')
+  const kcell = (k, v, sub, cls, tint) => `<div class="kc${tint ? ' t-' + tint : ''}"><span class="kk">${k}</span><span class="kv">${v}</span>${sub ? `<span class="ks ${cls || ''}">${sub}</span>` : '<span class="ks">&nbsp;</span>'}</div>`;
+  const unit = (n, u) => `${n}<small>${u}</small>`;
+  function keyCells(x) {
+    const c = [];
+    if (isDC(x)) {
+      const w = waitOf(x);
+      c.push(w ? kcell(`입소 대기${w.who ? ' ' + w.who.replace('만 ', '') : ''}`, unit(w.v, '명'), w.lab || (w.who ? '' : '전 연령'), w.cls) : kcell('입소 대기', '<span class="na">정보 없음</span>'));
+      c.push(x.연장반 == null ? kcell('연장보육', '<span class="na">정보 없음</span>')
+        : x.연장반 > 0 ? kcell('연장보육', '있음', `${x.연장반}개 반`, 'g', 'g') : kcell('연장보육', '없음', '19:30까지', 'b'));
+      const f = x.충원율;
+      c.push(x.정원 && f != null ? kcell('다니는 아이', `${x.원아수}<small>/${x.정원}명</small>`, f >= 95 ? '꽉 참' : f < 70 ? '여유' : `${f}%`, f >= 95 ? 'b' : f < 70 ? 'g' : '')
+        : kcell('다니는 아이', unit(x.원아수 || 0, '명'), '정원 자료 없음'));
+      return c.join('');
+    }
+    const cc = costCmp(x);
+    if (!cc) c.push(kcell('한 달 비용', '<span class="na">정보 없음</span>'));
+    else if (cc.none) c.push(kcell('한 달 비용', '<span class="na">반 없음</span>', `만 ${cc.age}세`));
+    else c.push(kcell('한 달 비용', cc.total === 0 ? '0원' : cc.total >= 10000 ? unit(Math.round(cc.total / 1000) / 10, '만원') : unit(cc.total.toLocaleString(), '원'), cc.lab.replace('평균 -', '평균 −'), cc.cls, cc.cls === 'g' ? 'g' : ''));
+    const nx = nextOf(x);
+    if (nx && nx.v != null) c.push(kcell(`내년 만${nx.age}세 빈자리`, nx.v ? unit(nx.v, '자리') : '없음', '추정', nx.v ? '' : 'b'));
+    else if (nx && nx.none) c.push(kcell(`내년 만${nx.age}세`, '<span class="na">반 없음</span>', '', 'b'));
+    else {
+      const st = seatOf(x);
+      c.push(st && !st.none && st.cap ? kcell(`지금 만${st.age}세 반`, `${st.kids}<small>/${st.cap}명</small>`, seatLab(st.pct), seatCls(st.pct)) : kcell('빈자리', '<span class="na">정보 없음</span>'));
+    }
+    const ts = headCmp(x, '교사1인당원아');
+    c.push(ts ? kcell('선생님 1명당', unit(ts.v, '명'), ts.lab.replace('평균 -', '평균 −'), ts.cls) : kcell('선생님 1명당', '<span class="na">정보 없음</span>'));
+    return c.join('');
+  }
+  function subLine(x) {
+    const out = [];
+    if (isDC(x)) {
+      const ts = headCmp(x, '교사1인당원아');
+      if (ts) out.push(`선생님 1명당 ${ts.v}명`);
+      const e = dcEval(x);
+      if (e) out.push(`평가 ${e.lab}`);
+      if (x.운영시간) out.push(esc(x.운영시간));
+    } else {
+      if (x.운영시간) out.push(esc(x.운영시간));
+      if (x.원아수 != null) out.push(`원아 ${x.원아수}명`);
+      const cs = headCmp(x, '학급당원아');
+      if (cs) out.push(`한 반 ${cs.v}명`);
+      const cc = costCmp(x);
+      if (cc && !cc.none && cc.sp && cc.sp.v > 0) out.push(`특성화비 ${won(cc.sp.v)} 별도`);
+    }
+    if (x.차량운영여부 === '미운영') out.push('<span class="n">차량 없음</span>');
+    else if (x.차량운영여부 === '운영') out.push('차량 운영');
+    return out.join('<i aria-hidden="true">·</i>');
+  }
+  // 어린이집 평가결과서를 AI(Claude)로 정리한 4칸(src/data/dc_eval_ai.json → dc.json '평가4')
+  function aiBox(x) {
+    if (!x.평가4) return '';
+    const [freq, kinds, meal, parent, dev] = x.평가4;
+    const outd = freq === '없음' || !kinds.length ? '' : `${['매주', '매월', '정기적'].includes(freq) ? freq + ' ' : ''}${kinds.slice(0, 2).join('·')}`;
+    const cells = [['바깥 활동', outd], ['급식', meal.slice(0, 2).join('·')], ['부모 참여', parent.slice(0, 2).join('·')], ['발달 지원', dev.slice(0, 2).join('·')]];
+    const has = cells.filter(([, v]) => v);  // 결과서에 언급된 칸만 보여 줌
+    if (!has.length) return '';
+    return `<div class="aibox"><div class="aih"><span>${ICON.doc}평가결과서로 본 생활</span><small>AI 정리${x.평가연월 ? ' · ' + ymTxt(x.평가연월) + ' 평가' : ''}</small></div>
+      <div class="aig">${has.map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div></div>`;
+  }
   const cardHTML = (x, d, cmp) => {
     const dsc = describe(x);
+    const ai = aiBox(x);
+    const tags = dsc.tags.filter(([c]) => !(ai && c === 'f'));  // AI 상자에 나온 특색 활동은 태그에서 뺌
+    const dist = d < 1 ? `${Math.round(d * 1000 / 10) * 10}m` : `${d.toFixed(1)}km`;
     return `
       <div class="item" data-id="${esc(x.id)}">
-        <div class="top"><span class="name">${esc(x.유치원명)} <span class="kind">[${esc(x.설립유형)}]</span></span><span class="right"><span class="meta">${d.toFixed(1)}km</span><button class="cbtn" type="button" data-heart="${esc(x.id)}" aria-pressed="${cmp.includes(x.id)}">${cmp.includes(x.id) ? ICON.check + '비교중' : ICON.plus + '비교'}</button></span></div>
-        <div class="badges">${badgeHTML(x)}</div>
-        ${dsc.tags.length ? `<div class="tags">${dsc.tags.map(([c, t]) => `<span class="tag ${c}">${t}</span>`).join('')}</div>` : ''}
-        <div class="more">자세히 보기 ›</div>
+        <div class="top"><span class="nm"><span class="name">${esc(x.유치원명)}</span><span class="kind">${esc(x.설립유형)} · ${dist}</span></span><button class="cbtn" type="button" data-heart="${esc(x.id)}" aria-pressed="${cmp.includes(x.id)}">${cmp.includes(x.id) ? ICON.check + '비교중' : ICON.plus + '비교'}</button></div>
+        ${x.상태 ? `<div class="cnote">${esc(STATE_TXT[x.상태] || x.상태)}${RCRT.r[x.id] ? ` · ${RCRT.aid}학년도 모집` : ''}</div>` : ''}
+        <div class="kgrid">${keyCells(x)}</div>
+        ${ai}
+        <div class="subl">${subLine(x)}</div>
+        <div class="tags">${tags.length ? tags.map(([c, t]) => `<span class="tag ${c}">${t}</span>`).join('') : '<span class="tag m0">평균 수준 운영</span>'}</div>
       </div>`;
   };
   function moreList(n) {
@@ -1298,7 +1456,7 @@ async function start() {
     const from = S.listN, to = Math.min(S.shown.length, from + n);
     list.insertAdjacentHTML('beforeend', S.shown.slice(from, to).map(({ x, d }) => cardHTML(x, d, cmp)).join(''));
     S.listN = to;
-    if (to < S.shown.length) list.insertAdjacentHTML('beforeend', `<button type="button" class="more-btn">${NOUN()} ${S.shown.length - to}곳 더 보기</button>`);
+    if (to < S.shown.length) list.insertAdjacentHTML('beforeend', `<button type="button" class="more-btn">${Math.min(PAGE, S.shown.length - to)}곳 더 보기 <small>남은 ${S.shown.length - to}곳</small></button>`);
   }
 
   function render(fit) {
@@ -1314,11 +1472,13 @@ async function start() {
     const shown = near.filter((o) => (!t || o.x.유형 === t) && passCond(o.x, cv)).sort((a, b) => a.d - b.d);
     const pub = near.filter((o) => o.x.유형 === '국공립').length;
     const mix = dcMode ? DC_TYPES.map((ty) => `${ty} ${near.filter((o) => o.x.유형 === ty).length}`).join(', ') : `국공립 ${pub}, 사립 ${near.length - pub}`;
-    $('summary').innerHTML = `반경 <b>${r}km</b> 안에 ${NOUN()} <b>${near.length}곳</b> (${mix})` + (nc ? ` · 우리 집 조건에 맞는 곳 <b>${shown.length}곳</b>` : '');
-    $('mapsum').innerHTML = `반경 ${r}km · ${NOUN()} <b>${near.length}곳</b>` + (nc ? ` · 조건 맞는 곳 <b>${shown.length}곳</b>` : '');
+    $('summary').innerHTML = `반경 <b>${r < 1 ? r * 1000 + 'm' : r + 'km'}</b> 안에 ${NOUN()} <b>${near.length}곳</b> (${mix})` + (nc ? ` · 우리 집 조건에 맞는 곳 <b>${shown.length}곳</b>` : '');
+    const rTxt = r < 1 ? `${r * 1000}m` : `${r}km`;
+    $('mapsum').innerHTML = `반경 ${rTxt} · ${NOUN()} <b>${near.length}곳</b>` + (nc ? ` · 조건 맞는 곳 <b>${shown.length}곳</b>` : '');
     drawCondHints();
     S.dist = Object.fromEntries(near.map((o) => [o.x.id, o.d]));
     S.shown = shown; S.listN = 0;
+    $('listhead').innerHTML = `<b>가까운 ${NOUN()} ${shown.length}곳</b>${nc ? ` <small>필터 ${nc}개 적용</small>` : ''}`;
     $('list').innerHTML = shown.length ? '' : `<div class="item meta">반경 안에 ${NOUN()}이 없습니다. ${MODE === 'dc' ? '어린이집은 서울만 있어요. ' : ''}반경을 넓혀 보세요.</div>`;
     if (shown.length) moreList(PAGE);
     if (S.sel) select(S.sel, false);
@@ -1529,7 +1689,7 @@ async function start() {
     $('research').hidden = true;
   });
   $('gu').addEventListener('change', () => { if (!$('gu').value) return; Object.assign(S, guCenter($('gu').value)); render(true); });
-  $('r').addEventListener('change', () => render(true));
+  $('r').addEventListener('change', () => { S.rad[MODE] = +$('r').value; render(true); });
   $('type').addEventListener('change', () => render(false));
   $('age').addEventListener('change', () => render(false));
   try { $('dcage').value = localStorage.getItem('dc-age') || ''; } catch (e) {}
@@ -1643,8 +1803,21 @@ async function start() {
     $('intro').hidden = false;
   }
   $('intro-x').addEventListener('click', closeIntro);
-  $('intro-me').addEventListener('click', () => { closeIntro(); $('me').click(); });
-  $('intro-home').addEventListener('click', () => { closeIntro(); $('cond').open = true; $('cond').scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  $('intro-how').addEventListener('click', () => { const g = document.querySelector('.guide'); g.open = true; g.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  $('intro-home').addEventListener('click', () => { closeIntro(); $('cond').open = true; });
+  // 필터 시트 닫기(결과 보기·×·바깥 누르기)
+  const closeCond = () => { $('cond').open = false; };
+  $('cond-done').addEventListener('click', closeCond);
+  $('cond-x').addEventListener('click', closeCond);
+  $('cond').addEventListener('click', (e) => { if (e.target === $('cond')) closeCond(); });
+  // 폰: 지도 크게/작게
+  $('mapbig').addEventListener('click', () => {
+    const big = !document.body.classList.contains('mapbig');
+    document.body.classList.toggle('mapbig', big);
+    $('mapbig').setAttribute('aria-pressed', big);
+    $('mapbig').innerHTML = (big ? ICON.shrink : ICON.expand) + `<span>${big ? '지도 작게' : '지도 크게'}</span>`;
+    setTimeout(() => { map.relayout(); render(false); }, 260);
+  });
 
   // 위치 권한을 이미 허용한 사람은 우리 집이 없을 때 내 위치에서 시작(서울 안일 때만). 권한을 새로 묻지는 않는다.
   if (!HOME.get() && !location.hash && navigator.permissions && navigator.geolocation) {
