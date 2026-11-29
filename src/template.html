@@ -1463,7 +1463,11 @@ async function start() {
     const r = +$('r').value, t = $('type').value;
     const pos = new kakao.maps.LatLng(S.lat, S.lng);
     circle.setPosition(pos); circle.setRadius(r * 1000); center.setPosition(pos);
-    if (fit) map.setBounds(circle.getBounds());
+    if (fit) {
+      map.setBounds(circle.getBounds());
+      // 폰은 지도가 낮아서 반경 원 전체를 맞추면 너무 멀어 보임 → 한 단계 더 확대(원 가장자리는 조금 잘림)
+      if (window.innerWidth <= 800 && map.getLevel() > 1) map.setLevel(map.getLevel() - 1, { anchor: pos });
+    }
 
     const near = cur().map((x) => ({ x, d: km(S.lat, S.lng, x.위도, x.경도) })).filter((o) => o.d <= r);
     const dcMode = MODE === 'dc';
