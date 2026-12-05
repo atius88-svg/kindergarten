@@ -259,6 +259,9 @@
   .gauge .mk em { font-style: normal; font-size: 10px; color: var(--muted); white-space: nowrap; margin-top: 1px; }
   .ccard .sep { border-top: 1px solid var(--line); }
   .actions { grid-template-columns: 1fr 52px 52px; }
+  /* 비교표 카톡 보내기: 상단 바의 닫기 버튼과 같은 반투명 알약 */
+  .sheet .bar .kshare { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 36px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600; color: #fff; background: rgba(255,255,255,.12); border: 0; border-radius: 8px; cursor: pointer; }
+  .sheet .bar .kshare .ic { width: 16px; height: 16px; fill: currentColor; stroke: none; }
   .actions #d-heart { height: 52px; font-size: 15px; font-weight: 600; background: var(--brand); border-color: var(--brand); color: #fff; border-radius: 12px; }
   .actions #d-heart .ic { color: var(--brand-acc); }
   .actions #d-heart.on { background: var(--panel); border-color: var(--brand); color: var(--brand); }
@@ -331,7 +334,7 @@
   .ctable { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; table-layout: fixed; }
   .ctable th, .ctable td { border-bottom: 1px solid var(--line); padding: 8px 4px; text-align: center; vertical-align: top; word-break: keep-all; }
   .ctable th:first-child, .ctable td:first-child { text-align: left; color: var(--muted); width: 5.5em; font-weight: 400; }
-  .ctable thead th { font-weight: 500; font-size: 13px; }
+  .ctable thead th { font-weight: 500; font-size: 13px; overflow-wrap: anywhere; }  /* 긴 이름(…초등학교병설유치원)이 옆 칸을 덮지 않게 */
   .ctable .best { color: var(--good); font-weight: 600; }
   .ctable .x { display: block; margin: 4px auto 0; font-size: 11px; color: var(--muted); border: 0; background: none; cursor: pointer; }
   .note { font-size: 12px; color: var(--muted); line-height: 1.5; }
@@ -519,7 +522,7 @@
   <div class="body" id="d-body"></div>
 </div></div>
 <div class="sheet" id="cmp" hidden><div class="panel">
-  <div class="bar"><button class="iconbtn" type="button" id="c-back" aria-label="닫기"><i data-ic="back"></i></button><b id="c-title">유치원 비교</b></div>
+  <div class="bar"><button class="iconbtn" type="button" id="c-back" aria-label="닫기"><i data-ic="back"></i></button><b id="c-title">유치원 비교</b><button class="kshare" type="button" id="c-kakao" hidden><i data-ic="kakao"></i>카톡 보내기</button></div>
   <div class="body" id="c-body"></div>
 </div></div>
 <div class="cbar" id="cbar"><span class="names" id="c-names"></span><button class="clr" type="button" id="c-clear" hidden>비우기</button><button class="go" type="button" id="c-go">비교하기</button></div>
@@ -591,6 +594,7 @@ const SIZE_AVG = {};
 });
 // 한 반 인원·선생님당 아이 수: 같은 유형 서울 평균보다 1명 이상 적으면 유리(g), 1명 이상 많으면 불리(b)
 const ICON = {
+  kakao: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.48 3 2 6.54 2 10.9c0 2.8 1.86 5.27 4.66 6.67l-.95 3.46c-.08.3.26.54.52.37l4.13-2.73c.54.07 1.08.11 1.64.11 5.52 0 10-3.54 10-7.88S17.52 3 12 3z"/></svg>',
   won: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>',
   kids: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
   cls: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 22v-4a2 2 0 1 0-4 0v4"/><path d="m18 10 4 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8l4-2"/><path d="M18 5v17"/><path d="m4 6 8-4 8 4"/><path d="M6 5v17"/><circle cx="12" cy="9" r="2"/></svg>',
@@ -699,6 +703,30 @@ const COST = COSTD.cost;
 const COST_BASIS = COSTD.basis ? COSTD.basis.replace(/\s*\(.*\)/, '') : '';
 const NOSHARE = new Set(%%NOSHARE%%);
 const SHARE_V = '%%SHARE_V%%';  // 공유 주소 버전(build.py: s/images.json 해시)  // 공유 미리보기 주소 s/{id}.html(scripts/build_share.py)이 아직 없는 곳 — 보통 비어 있음
+// 카카오톡 공유: 지도와 같은 JavaScript 키를 쓴다. 비교표를 열 때 SDK를 미리 받아 두고(누른 순간 바로 카톡이 열리게), 못 받으면 원래 공유로
+// 카카오 개발자센터 앱 설정에 kindermap.kr 이 [JavaScript SDK 도메인]과 [제품 링크 관리]>[웹 도메인] 둘 다 있어야 링크가 열린다
+let kakaoSDK = null;
+function kakaoReady() {
+  if (!kakaoSDK) {
+    kakaoSDK = new Promise((ok, no) => {
+      const s = document.createElement('script');
+      s.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js';
+      s.onload = () => { try { if (!Kakao.isInitialized()) Kakao.init(KAKAO_JS_KEY); ok(Kakao); } catch (e) { no(e); } };
+      s.onerror = no;
+      document.head.appendChild(s);
+    });
+    kakaoSDK.catch(() => { kakaoSDK = null; });
+  }
+  return kakaoSDK;
+}
+// 카톡 보내기. SDK가 이미 있으면 누른 순간 바로 보냄(PC는 팝업이라 기다렸다 열면 막힐 수 있음). 실패하면 false
+async function kakaoSend(msg) {
+  try {
+    const K = window.Kakao && Kakao.isInitialized && Kakao.isInitialized() ? Kakao : await kakaoReady();
+    K.Share.sendDefault(msg);
+    return true;
+  } catch (e) { return false; }
+}
 const DET = %%DET%%;  // {id: [주소, 전화, 홈페이지, 통학차량 대수, CCTV 대수]} — 서울 운영 중 유치원, scripts/fetch_detail.py
 const won = (n) => n >= 10000 ? `${(Math.round(n / 1000) / 10).toLocaleString()}만원` : `${n.toLocaleString()}원`;
 function costOf(r) {
@@ -1181,7 +1209,8 @@ const S = { lat: null, lng: null, sel: null, cmp: {}, rad: { kg: 2, dc: 1 } };
 // 모드: 주소의 ?m=dc|kg(어린이집 주소 dc/가 ../?m=dc로 넘김) > 마지막으로 본 모드 > 유치원
 const MAIL = 'kindermap2026@gmail.com';  // 정정 요청·문의 받는 주소(상세 '자료 기준' 아래, 보는 법·출처, k/ 페이지)
 let MODE = (() => {
-  const q = new URLSearchParams(location.search).get('m');
+  const sp = new URLSearchParams(location.search), q = sp.get('m');
+  if (sp.get('cmp')) return /^c/.test(sp.get('cmp')) ? 'dc' : 'kg';  // 카톡으로 받은 비교 주소는 그 종류로 연다
   if (q === 'dc' || q === 'kg') { try { localStorage.setItem('kg-mode', q); } catch (e) {} return q; }
   try { return localStorage.getItem('kg-mode') === 'dc' ? 'dc' : 'kg'; } catch (e) { return 'kg'; }
 })();
@@ -1565,6 +1594,20 @@ async function start() {
     $('c-body').innerHTML = `<table class="ctable"><thead>${head}</thead><tbody>${body}</tbody></table>
       <p class="note">초록 굵은 글씨가 항목별로 가장 유리한 곳이에요. ${MODE === 'dc' ? '입소 대기는 신청 수라 한 아이가 여러 곳에 들어 있을 수 있어요. 대기가 적고 자리가 여유 있을수록 유리하게 표시했어요.</p>' : ''}<p class="note kg-only">원비는 지원금을 뺀 학부모 부담 고지액(${COST_BASIS} 공시)이에요. * 표시는 공시 교사 수가 적어 정확하지 않을 수 있어요.</p>`;
     $('c-body').querySelectorAll('[data-rm]').forEach((b) => b.addEventListener('click', () => { toggleCmp(b.dataset.rm); openCompare(); }));
+    // 카톡 보내기(상단 바): 받은 사람이 열면 같은 곳들이 비교함에 담겨 비교표가 바로 뜸(?cmp=id,id → 시작할 때 처리)
+    $('c-kakao').hidden = v.length < 2;
+    if (v.length >= 2) kakaoReady().catch(() => {});
+    $('c-kakao').onclick = async () => {
+      const url = at(`?cmp=${v.map((r) => r.id).join(',')}`), link = { mobileWebUrl: url, webUrl: url };
+      const sent = await kakaoSend({
+        objectType: 'feed',
+        content: { title: `${NOUN()} ${v.length}곳 비교`, description: v.map((r) => r.유치원명).join(' · '), imageUrl: at(MODE === 'dc' ? 'og-dc.png' : 'og.png'), imageWidth: 1200, imageHeight: 630, link },
+        buttons: [{ title: '비교표 보기', link }]
+      });
+      if (sent) return;
+      try { if (navigator.share) { await navigator.share({ title: `${NOUN()} ${v.length}곳 비교 | 킨더맵`, url }); return; } } catch (e) { return; }
+      try { await navigator.clipboard.writeText(url); $('c-kakao').textContent = '주소 복사됨'; } catch (e) { prompt('이 주소를 복사하세요', url); }
+    };
     $('cmp').hidden = false; $('cbar').hidden = true;
     document.title = `${NOUN()} 비교 | 킨더맵`;
   }
@@ -1796,6 +1839,12 @@ async function start() {
   });
   document.addEventListener('click', (e) => { if (!e.target.closest('#find')) $('find-res').hidden = true; });
 
+  // 카톡으로 받은 비교 주소(?cmp=id,id): 그 곳들을 비교함에 담고 비교표를 연다
+  const cmpQ = new URLSearchParams(location.search).get('cmp');
+  if (cmpQ) {
+    const ids = cmpQ.split(',').filter((id) => byId(id) && (String(id)[0] === 'c') === (MODE === 'dc')).slice(0, 3);
+    if (ids.length >= 2) { store.set(ids); try { history.replaceState(null, '', ROOT + '#compare'); } catch (e) { location.hash = 'compare'; } }
+  }
   render(true);
   route();
   S.routed = true;
