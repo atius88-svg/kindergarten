@@ -258,12 +258,10 @@
   .gauge .mk b { width: 2px; height: 14px; background: var(--fg); border-radius: 1px; }
   .gauge .mk em { font-style: normal; font-size: 10px; color: var(--muted); white-space: nowrap; margin-top: 1px; }
   .ccard .sep { border-top: 1px solid var(--line); }
-  .actions { grid-template-columns: 1fr 52px 52px 52px; }
-  /* 카카오톡 공유: 카카오 가이드 색(노랑 #FEE500 + 검정 말풍선) */
-  .actions .sq.kakao { background: #FEE500; border-color: #FEE500; color: #191919; }
-  .actions .sq.kakao .ic { color: #191919; fill: currentColor; stroke: none; }
-  .kshare { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 48px; margin: 14px 0 4px; font: inherit; font-size: 15px; font-weight: 600; color: #191919; background: #FEE500; border: 0; border-radius: 12px; cursor: pointer; }
-  .kshare .ic { width: 20px; height: 20px; fill: currentColor; stroke: none; }
+  .actions { grid-template-columns: 1fr 52px 52px; }
+  /* 비교표 카톡 보내기: 상단 바의 닫기 버튼과 같은 반투명 알약 */
+  .sheet .bar .kshare { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 36px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600; color: #fff; background: rgba(255,255,255,.12); border: 0; border-radius: 8px; cursor: pointer; }
+  .sheet .bar .kshare .ic { width: 16px; height: 16px; fill: currentColor; stroke: none; }
   .actions #d-heart { height: 52px; font-size: 15px; font-weight: 600; background: var(--brand); border-color: var(--brand); color: #fff; border-radius: 12px; }
   .actions #d-heart .ic { color: var(--brand-acc); }
   .actions #d-heart.on { background: var(--panel); border-color: var(--brand); color: var(--brand); }
@@ -336,7 +334,7 @@
   .ctable { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; table-layout: fixed; }
   .ctable th, .ctable td { border-bottom: 1px solid var(--line); padding: 8px 4px; text-align: center; vertical-align: top; word-break: keep-all; }
   .ctable th:first-child, .ctable td:first-child { text-align: left; color: var(--muted); width: 5.5em; font-weight: 400; }
-  .ctable thead th { font-weight: 500; font-size: 13px; }
+  .ctable thead th { font-weight: 500; font-size: 13px; overflow-wrap: anywhere; }  /* 긴 이름(…초등학교병설유치원)이 옆 칸을 덮지 않게 */
   .ctable .best { color: var(--good); font-weight: 600; }
   .ctable .x { display: block; margin: 4px auto 0; font-size: 11px; color: var(--muted); border: 0; background: none; cursor: pointer; }
   .note { font-size: 12px; color: var(--muted); line-height: 1.5; }
@@ -524,7 +522,7 @@
   <div class="body" id="d-body"></div>
 </div></div>
 <div class="sheet" id="cmp" hidden><div class="panel">
-  <div class="bar"><button class="iconbtn" type="button" id="c-back" aria-label="닫기"><i data-ic="back"></i></button><b id="c-title">유치원 비교</b></div>
+  <div class="bar"><button class="iconbtn" type="button" id="c-back" aria-label="닫기"><i data-ic="back"></i></button><b id="c-title">유치원 비교</b><button class="kshare" type="button" id="c-kakao" hidden><i data-ic="kakao"></i>카톡 보내기</button></div>
   <div class="body" id="c-body"></div>
 </div></div>
 <div class="cbar" id="cbar"><span class="names" id="c-names"></span><button class="clr" type="button" id="c-clear" hidden>비우기</button><button class="go" type="button" id="c-go">비교하기</button></div>
@@ -705,7 +703,7 @@ const COST = COSTD.cost;
 const COST_BASIS = COSTD.basis ? COSTD.basis.replace(/\s*\(.*\)/, '') : '';
 const NOSHARE = new Set(%%NOSHARE%%);
 const SHARE_V = '%%SHARE_V%%';  // 공유 주소 버전(build.py: s/images.json 해시)  // 공유 미리보기 주소 s/{id}.html(scripts/build_share.py)이 아직 없는 곳 — 보통 비어 있음
-// 카카오톡 공유: 지도와 같은 JavaScript 키를 쓴다. 상세·비교를 열 때 SDK를 미리 받아 두고(누른 순간 바로 카톡이 열리게), 못 받으면 원래 공유로
+// 카카오톡 공유: 지도와 같은 JavaScript 키를 쓴다. 비교표를 열 때 SDK를 미리 받아 두고(누른 순간 바로 카톡이 열리게), 못 받으면 원래 공유로
 // 카카오 개발자센터 앱 설정에 kindermap.kr 이 [JavaScript SDK 도메인]과 [제품 링크 관리]>[웹 도메인] 둘 다 있어야 링크가 열린다
 let kakaoSDK = null;
 function kakaoReady() {
@@ -729,7 +727,6 @@ async function kakaoSend(msg) {
     return true;
   } catch (e) { return false; }
 }
-const shareImg = (r) => NOSHARE.has(r.id) ? at('og.png') : at(`s/${r.id}.png?v=${SHARE_V}`);
 const DET = %%DET%%;  // {id: [주소, 전화, 홈페이지, 통학차량 대수, CCTV 대수]} — 서울 운영 중 유치원, scripts/fetch_detail.py
 const won = (n) => n >= 10000 ? `${(Math.round(n / 1000) / 10).toLocaleString()}만원` : `${n.toLocaleString()}원`;
 function costOf(r) {
@@ -1597,26 +1594,20 @@ async function start() {
     $('c-body').innerHTML = `<table class="ctable"><thead>${head}</thead><tbody>${body}</tbody></table>
       <p class="note">초록 굵은 글씨가 항목별로 가장 유리한 곳이에요. ${MODE === 'dc' ? '입소 대기는 신청 수라 한 아이가 여러 곳에 들어 있을 수 있어요. 대기가 적고 자리가 여유 있을수록 유리하게 표시했어요.</p>' : ''}<p class="note kg-only">원비는 지원금을 뺀 학부모 부담 고지액(${COST_BASIS} 공시)이에요. * 표시는 공시 교사 수가 적어 정확하지 않을 수 있어요.</p>`;
     $('c-body').querySelectorAll('[data-rm]').forEach((b) => b.addEventListener('click', () => { toggleCmp(b.dataset.rm); openCompare(); }));
-    if (v.length >= 2) {
-      // 받은 사람이 열면 같은 곳들이 비교함에 담겨 비교표가 바로 뜸(?cmp=id,id → 시작할 때 처리)
-      const url = at(`?cmp=${v.map((r) => r.id).join(',')}`);
-      const names = v.map((r) => r.유치원명).join(' · ');
-      const btn = document.createElement('button');
-      btn.type = 'button'; btn.className = 'kshare'; btn.innerHTML = ICON.kakao + '카카오톡으로 비교표 보내기';
-      $('c-body').prepend(btn);
-      kakaoReady().catch(() => {});
-      btn.addEventListener('click', async () => {
-        const link = { mobileWebUrl: url, webUrl: url };
-        const sent = await kakaoSend({
-          objectType: 'feed',
-          content: { title: `${NOUN()} ${v.length}곳 비교`, description: names, imageUrl: at(MODE === 'dc' ? 'og-dc.png' : 'og.png'), imageWidth: 1200, imageHeight: 630, link },
-          buttons: [{ title: '비교표 보기', link }]
-        });
-        if (sent) return;
-        try { if (navigator.share) { await navigator.share({ title: `${NOUN()} ${v.length}곳 비교 | 킨더맵`, url }); return; } } catch (e) { return; }
-        try { await navigator.clipboard.writeText(url); btn.textContent = '주소를 복사했어요'; } catch (e) { prompt('이 주소를 복사하세요', url); }
+    // 카톡 보내기(상단 바): 받은 사람이 열면 같은 곳들이 비교함에 담겨 비교표가 바로 뜸(?cmp=id,id → 시작할 때 처리)
+    $('c-kakao').hidden = v.length < 2;
+    if (v.length >= 2) kakaoReady().catch(() => {});
+    $('c-kakao').onclick = async () => {
+      const url = at(`?cmp=${v.map((r) => r.id).join(',')}`), link = { mobileWebUrl: url, webUrl: url };
+      const sent = await kakaoSend({
+        objectType: 'feed',
+        content: { title: `${NOUN()} ${v.length}곳 비교`, description: v.map((r) => r.유치원명).join(' · '), imageUrl: at(MODE === 'dc' ? 'og-dc.png' : 'og.png'), imageWidth: 1200, imageHeight: 630, link },
+        buttons: [{ title: '비교표 보기', link }]
       });
-    }
+      if (sent) return;
+      try { if (navigator.share) { await navigator.share({ title: `${NOUN()} ${v.length}곳 비교 | 킨더맵`, url }); return; } } catch (e) { return; }
+      try { await navigator.clipboard.writeText(url); $('c-kakao').textContent = '주소 복사됨'; } catch (e) { prompt('이 주소를 복사하세요', url); }
+    };
     $('cmp').hidden = false; $('cbar').hidden = true;
     document.title = `${NOUN()} 비교 | 킨더맵`;
   }
@@ -1652,7 +1643,6 @@ async function start() {
       <div class="actions">
         <button type="button" id="d-heart" class="${inCmp ? 'on' : ''}">${inCmp ? ICON.check + '비교함에 담김' : ICON.plus + '비교함에 담기'}</button>
         <a class="sq" href="https://map.kakao.com/link/to/${encodeURIComponent(r.유치원명)},${r.위도},${r.경도}" target="_blank" rel="noopener">${ICON.route}<span>길찾기</span></a>
-        <button type="button" id="d-kakao" class="sq kakao">${ICON.kakao}<span>카톡</span></button>
         <button type="button" id="d-share" class="sq">${ICON.link}<span>공유</span></button>
       </div>
       <ul class="facts full">${dsc.facts.map(([k, v, cmp, c]) => `<li><span class="k">${k}</span><span class="v ${c ? 'c-' + c : ''}">${v}${cmp ? `<span class="cmp">${cmp}</span>` : ''}</span></li>`).join('')}</ul>
@@ -1663,17 +1653,6 @@ async function start() {
     $('d-body').querySelectorAll('.spdoc[data-sp]').forEach(loadSpDoc);
     $('d-body').querySelectorAll('details[data-full]').forEach((det) => det.addEventListener('toggle', () => det.open && loadEvFull(det)));
     $('d-heart').addEventListener('click', () => toggleCmp(id));
-    kakaoReady().catch(() => {});
-    $('d-kakao').addEventListener('click', async () => {
-      const url = NOSHARE.has(r.id) ? location.href : at(`s/${r.id}.html?v=${SHARE_V}`);
-      const link = { mobileWebUrl: url, webUrl: url };
-      const sent = await kakaoSend({
-        objectType: 'feed',
-        content: { title: r.유치원명, description: `${r.구} ${r.설립유형} · ${isDC(r) ? '평가·연장보육·입소 대기' : '원비·한 반 인원·내년 빈자리'}를 킨더맵에서 확인해 보세요`, imageUrl: shareImg(r), imageWidth: 800, imageHeight: 420, link },
-        buttons: [{ title: '자세히 보기', link }]
-      });
-      if (!sent) $('d-share').click();
-    });
     $('d-share').addEventListener('click', async () => {
       // 공유는 기관별 미리보기 주소 s/{id}.html로(카톡은 주소 뒤 #k…를 안 봐서 지도 주소로는 이름이 안 뜸). 열면 바로 이 상세로 옴
       // ?v=데이터 버전: 카톡은 같은 주소의 미리보기를 한동안 캐시하므로, 데이터가 바뀌면 새 주소로 공유돼 다시 읽게 함
