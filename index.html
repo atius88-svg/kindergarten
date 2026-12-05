@@ -1163,7 +1163,7 @@ function describe(r) {
   facts.push(['통학 차량', r.차량운영여부 === '운영' ? `<b>운영해요</b>${nBus}. 노선은 원에 확인하세요.` : r.차량운영여부 === '미운영' ? '<b>운영하지 않아요.</b>' : '정보 없음', '', '']);
   if (dt && dt[4] != null) facts.push(['CCTV', dt[4] === 0 ? '설치한 CCTV가 <b>없다</b>고 공시했어요.' : `<b>${dt[4]}대</b> 설치했어요.`, dt[4] === 0 ? '공시 값이라 실제와 다를 수 있어요. 유치원에 확인해 보세요.' : '', dt[4] === 0 ? 'b' : '']);
   if (dt) {
-    const web = /^https?:\/\//.test(dt[2] || '') ? `<br><a href="${esc(dt[2])}" target="_blank" rel="noopener"><b>홈페이지</b></a>` : '';
+    const web = /^https?:\/\//.test(dt[2] || '') ? `<br><a class="hp" href="${esc(dt[2])}" target="_blank" rel="noopener"><b>홈페이지</b></a>` : '';
     facts.push(['연락처', `${esc(dt[0])}${dt[1] ? `<br><a href="tel:${esc(dt[1])}"><b>${esc(dt[1])}</b></a>` : ''}${web}`, '유치원이 공시한 주소·전화·홈페이지예요.', '']);
   }
   const order = { g: 0, b: 1, n: 2 };
@@ -1191,6 +1191,16 @@ const cur = () => (MODE === 'dc' ? DROWS : ROWS);
 const NOUN = () => (MODE === 'dc' ? '어린이집' : '유치원');
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// GA4 행동 이벤트. gtag가 막혀 있어도(광고 차단 등) 화면은 그대로 돌아가게 try로 감쌈
+// 공통 값: item_id, item_name, item_type(kg 유치원 / dc 어린이집), district(구)
+function track(name, r, extra) {
+  try {
+    if (typeof gtag !== 'function') return;
+    const p = r ? { item_id: r.id, item_name: r.유치원명, item_type: isDC(r) ? 'dc' : 'kg', district: r.구 } : { item_type: MODE };
+    gtag('event', name, Object.assign(p, extra || {}));
+  } catch (e) {}
+}
 
 // 비교함 (브라우저에 저장, 최대 3곳)
 const store = {
@@ -1498,6 +1508,7 @@ async function start() {
     const x = byId(it.dataset.id);
     map.panTo(new kakao.maps.LatLng(x.위도, x.경도));
     select(x.id, false);
+    S.via = 'list';
     openDetail(x.id);
   });
 
@@ -1505,8 +1516,9 @@ async function start() {
   function toggleCmp(id) {
     let v = store.get();
     if (v.includes(id)) v = v.filter((x) => x !== id);
-    else { if (v.length >= 3) { flash('비교함은 3곳까지 담을 수 있어요.'); return; } v.push(id); }
+    else { if (v.length >= 3) { flash('비교함은 3곳까지 담을 수 있어요.'); track('compare_full', byId(id)); return; } v.push(id); }
     store.set(v);
+    track(v.includes(id) ? 'add_to_compare' : 'remove_from_compare', byId(id), { compare_count: v.length, from: $('detail').hidden ? 'card' : 'detail' });
     document.querySelectorAll(`[data-heart="${id}"]`).forEach((b) => { b.setAttribute('aria-pressed', v.includes(id)); b.innerHTML = v.includes(id) ? ICON.check + '비교중' : ICON.plus + '비교'; });
     if (!$('detail').hidden && S.open === id) openDetail(id, true);
     drawCbar();
@@ -1526,6 +1538,7 @@ async function start() {
   function openCompare() {
     const v = store.get().map(byId).filter(Boolean);
     if (!v.length) { location.hash = ''; return; }
+    track('compare_view', null, { compare_count: v.length });
     const age = +$('age').value + 3;
     const rows = MODE === 'dc' ? [
       ['유형', (r) => esc(r.설립유형)],
@@ -1590,6 +1603,8 @@ async function start() {
     const dsc = describe(r);
     const fresh = $('detail').hidden || S.animId !== id;
     S.animId = id;
+    // 새로 열 때만 기록(비교함 담기로 다시 그릴 때는 빼고). 경로: list 목록 · search 검색 · link 주소로 바로 들어옴(공유·검색엔진·뒤로가기)
+    if (fresh) { track('view_detail', r, { via: S.via || 'link' }); S.via = null; }
     const inCmp = store.get().includes(id);
     const d = S.dist && S.dist[id] != null ? `기준 위치에서 ${S.dist[id].toFixed(1)}km · ` : '';
     $('d-title').textContent = r.유치원명;
@@ -1615,9 +1630,15 @@ async function start() {
       // ?v=데이터 버전: 카톡은 같은 주소의 미리보기를 한동안 캐시하므로, 데이터가 바뀌면 새 주소로 공유돼 다시 읽게 함
       const url = NOSHARE.has(r.id) ? location.href : at(`s/${r.id}.html?v=${SHARE_V}`);
       const title = `${r.유치원명} | 킨더맵`;
-      try { if (navigator.share) { await navigator.share({ title, url }); return; } } catch (e) { return; }
-      try { await navigator.clipboard.writeText(url); $('d-share').innerHTML = ICON.check + '<span>복사됨</span>'; } catch (e) { prompt('이 주소를 복사하세요', url); }
+      // share는 GA4 추천 이벤트 이름. method: native 공유창(취소하면 기록 안 함) / clipboard 복사 / prompt 직접 복사
+      try { if (navigator.share) { await navigator.share({ title, url }); track('share', r, { method: 'native', content_type: 'detail' }); return; } } catch (e) { return; }
+      try { await navigator.clipboard.writeText(url); $('d-share').innerHTML = ICON.check + '<span>복사됨</span>'; track('share', r, { method: 'clipboard', content_type: 'detail' }); } catch (e) { prompt('이 주소를 복사하세요', url); track('share', r, { method: 'prompt', content_type: 'detail' }); }
     });
+    // 전화·홈페이지·길찾기 클릭 (상세 안의 링크를 한 번에)
+    $('d-body').querySelectorAll('a[href^="tel:"], a.hp, a.sq[href*="map.kakao.com"]').forEach((a) => a.addEventListener('click', () => {
+      const h = a.getAttribute('href');
+      track(h.startsWith('tel:') ? 'click_phone' : h.includes('map.kakao.com') ? 'click_route' : 'click_homepage', r);
+    }));
     $('detail').hidden = false;
     $('detail').querySelector('.panel').scrollTop = 0;
     document.title = isDC(r) ? `${r.유치원명} 평가·연장보육 | 킨더맵` : `${r.유치원명} 원비·반 인원 | 킨더맵`;
@@ -1792,6 +1813,7 @@ async function start() {
     $('gu').value = [...$('gu').options].some((o) => o.value === r.구) ? r.구 : '';
     render(true);
     select(r.id, false);
+    S.via = 'search';
     openDetail(r.id);
   });
   document.addEventListener('click', (e) => { if (!e.target.closest('#find')) $('find-res').hidden = true; });
