@@ -466,7 +466,7 @@
             </div>
             <div class="cond-row"><div class="line"><b>조건</b></div></div>
             <div class="cond-row dc-only"><label class="line"><input type="checkbox" id="f-eval"> 평가 받은 곳만</label></div>
-            <div class="cond-row dc-only"><label class="line"><input type="checkbox" id="f-ext"> 연장보육반(19:30 이후) 있는 곳만</label><small>어린이집 기본 운영은 대부분 07:30~19:30이에요.</small></div>
+            <div class="cond-row dc-only"><label class="line"><input type="checkbox" id="f-ext"> 연장보육반(오후 4시~7시 반) 있는 곳만</label><small>어린이집 기본 운영은 대부분 07:30~19:30이에요.</small></div>
             <div class="cond-row dc-only"><label class="line"><input type="checkbox" id="f-night"> 야간연장형(밤늦게까지) 만</label></div>
             <div class="cond-row"><label class="line"><input type="checkbox" id="f-room"> 자리 여유 있는 곳만 (정원의 90% 미만)</label><small class="dc-only">정원 대비 현원 기준이에요.</small><small class="kg-only">고른 나이 반(없으면 혼합반) 기준이에요.</small></div>
             <div class="cond-row dc-only"><div class="line">입소 대기 <select id="f-wait" aria-label="입소 대기 상한">
@@ -797,7 +797,7 @@ function detailCards(r, tags) {
     const bc = r.연장반 == null ? '' : r.연장반 > 0 ? 'g' : 'b';
     B = `<div class="ccard big ${bc ? 't-' + bc : ''}"><div class="ch"><span>연장보육반</span></div>
       <div class="num">${r.연장반 == null ? '<span class="na">정보 없음</span>' : r.연장반 > 0 ? `${cu(r.연장반)}<small>개</small>` : '<span class="b">없음</span>'}</div>
-      <div class="sub">${r.연장반 > 0 ? `지금 ${r.연장아동}명 이용 · 저녁 7시 반 이후` : '저녁 7시 반 이후 보육'}</div></div>`;
+      <div class="sub">${r.연장반 > 0 ? `지금 ${r.연장아동}명 이용 · 오후 4시~7시 반` : '오후 4시~7시 반 보육'}</div></div>`;
     const ts = headCmp(r, '교사1인당원아');
     if (ts) C2.push(row('', '선생님 1명당 아이', `${ts.v}명`, pill(ts.cls, ts.lab), '', ts.lab === '확인 필요' ? '' : gauge(ts.v, ts.a, ts.cls)));
     const e = dcEval(r);
@@ -988,7 +988,7 @@ function dcBadges(r) {
   const out = [];
   const w = waitOf(r);
   if (w) out.push([w.cls, ICON.wait + `${w.who ? w.who.replace('만 ', '') + ' ' : ''}대기 ${w.v}명`, w.lab, `입소 대기 신청 아동 수${w.who ? ` (${w.who})` : ' (전체 나이)'} · 서울 상위 25%는 ${WAIT_P75[w.i]}명 이상 · 중복 신청 포함`]);
-  if (r.연장반 != null) out.push(r.연장반 > 0 ? ['g', ICON.moon + `연장반 ${r.연장반}개`, `${r.연장아동}명`, '19:30 이후 연장보육반 · 이용 아동 수'] : ['b', ICON.moon + '연장반', '없음', '연장보육반']);
+  if (r.연장반 != null) out.push(r.연장반 > 0 ? ['g', ICON.moon + `연장반 ${r.연장반}개`, `${r.연장아동}명`, '오후 4시~7시 반 연장보육반 · 이용 아동 수'] : ['b', ICON.moon + '연장반', '없음', '연장보육반']);
   const f = r.충원율;
   if (r.정원 && f != null) out.push([f >= 95 ? 'b' : f < 70 ? 'g' : '', ICON.kids + `${r.원아수}/${r.정원}명`, f >= 95 ? '꽉 참' : f < 70 ? '여유' : '', '현원/정원 · 꽉 찬 곳은 대기가 있을 가능성이 높아요']);
   if (r.차량운영여부 === '운영') out.push(['bus-on', ICON.bus + '차량', '', '통학차량 운영']);
@@ -1023,7 +1023,7 @@ function dcDescribe(r) {
   sp.forEach((s) => SPEC[s] && tags.push(SPEC[s]));
   if (r.연장반 != null) {
     const night = sp.includes('야간연장형') || sp.includes('24시간');
-    facts.push(['연장보육', r.연장반 > 0 ? `저녁 7시 반 이후 <b>연장보육반 ${r.연장반}개</b>를 운영하고, 지금 <b>${r.연장아동}명</b>이 이용해요.${night ? ' 밤늦게까지 맡아주는 <b>야간연장형</b>이에요.' : ''}` : '연장보육반을 운영하지 않아요.',
+    facts.push(['연장보육', r.연장반 > 0 ? `오후 4시~7시 반 <b>연장보육반 ${r.연장반}개</b>를 운영하고, 지금 <b>${r.연장아동}명</b>이 이용해요.${night ? ' 저녁 7시 반 이후에도 맡아주는 <b>야간연장형</b>이에요.' : ''}` : '연장보육반을 운영하지 않아요.',
       '기본 운영은 07:30~19:30이에요.', r.연장반 > 0 ? 'g' : 'b']);
   }
   const f = r.충원율;
@@ -1382,7 +1382,7 @@ async function start() {
       const w = waitOf(x);
       c.push(w ? kcell(`입소 대기${w.who ? ' ' + w.who.replace('만 ', '') : ''}`, unit(w.v, '명'), w.lab || (w.who ? '' : '전 연령'), w.cls) : kcell('입소 대기', '<span class="na">정보 없음</span>'));
       c.push(x.연장반 == null ? kcell('연장보육', '<span class="na">정보 없음</span>')
-        : x.연장반 > 0 ? kcell('연장보육', '있음', `${x.연장반}개 반`, 'g', 'g') : kcell('연장보육', '없음', '19:30까지', 'b'));
+        : x.연장반 > 0 ? kcell('연장보육', '있음', `${x.연장반}개 반`, 'g', 'g') : kcell('연장보육', '없음', '기본보육만', 'b'));
       const f = x.충원율;
       c.push(x.정원 && f != null ? kcell('다니는 아이', `${x.원아수}<small>/${x.정원}명</small>`, f >= 95 ? '꽉 참' : f < 70 ? '여유' : `${f}%`, f >= 95 ? 'b' : f < 70 ? 'g' : '')
         : kcell('다니는 아이', unit(x.원아수 || 0, '명'), '정원 자료 없음'));
