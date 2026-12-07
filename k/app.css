@@ -233,6 +233,9 @@
   .gauge .mk em { font-style: normal; font-size: 10px; color: var(--muted); white-space: nowrap; margin-top: 1px; }
   .ccard .sep { border-top: 1px solid var(--line); }
   .actions { grid-template-columns: 1fr 52px 52px; }
+  /* 비교표 카톡 보내기: 상단 바의 닫기 버튼과 같은 반투명 알약 */
+  .sheet .bar .kshare { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 36px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600; color: #fff; background: rgba(255,255,255,.12); border: 0; border-radius: 8px; cursor: pointer; }
+  .sheet .bar .kshare .ic { width: 16px; height: 16px; fill: currentColor; stroke: none; }
   .actions #d-heart { height: 52px; font-size: 15px; font-weight: 600; background: var(--brand); border-color: var(--brand); color: #fff; border-radius: 12px; }
   .actions #d-heart .ic { color: var(--brand-acc); }
   .actions #d-heart.on { background: var(--panel); border-color: var(--brand); color: var(--brand); }
@@ -305,7 +308,7 @@
   .ctable { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; table-layout: fixed; }
   .ctable th, .ctable td { border-bottom: 1px solid var(--line); padding: 8px 4px; text-align: center; vertical-align: top; word-break: keep-all; }
   .ctable th:first-child, .ctable td:first-child { text-align: left; color: var(--muted); width: 5.5em; font-weight: 400; }
-  .ctable thead th { font-weight: 500; font-size: 13px; }
+  .ctable thead th { font-weight: 500; font-size: 13px; overflow-wrap: anywhere; }  /* 긴 이름(…초등학교병설유치원)이 옆 칸을 덮지 않게 */
   .ctable .best { color: var(--good); font-weight: 600; }
   .ctable .x { display: block; margin: 4px auto 0; font-size: 11px; color: var(--muted); border: 0; background: none; cursor: pointer; }
   .note { font-size: 12px; color: var(--muted); line-height: 1.5; }
