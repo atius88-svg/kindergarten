@@ -171,7 +171,7 @@ open(os.path.join(d, '..', 'dc', 'index.html'), 'w', encoding='utf-8').write(f''
 <meta property="og:image" content="https://kindermap.kr/og-dc.png?v={og_dc_v}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script>location.replace('../?m=dc' + location.hash)</script>
+<script>try{{sessionStorage.setItem('km_ref',document.referrer)}}catch(e){{}}location.replace('../?m=dc'+(location.search?'&'+location.search.slice(1):'')+location.hash)</script>
 </head><body><p><a href="../?m=dc">킨더맵 어린이집 지도 열기</a></p></body></html>
 ''')
 KGD = json.loads(r('data/kg_seoul.json.txt'))

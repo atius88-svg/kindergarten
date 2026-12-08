@@ -78,7 +78,7 @@ def page(fid, mode, name, gu, kind, cap, desc, ver):
 <meta property="og:image" content="{img}">
 <meta property="og:image:width" content="{W}"><meta property="og:image:height" content="{H}">
 <meta name="twitter:card" content="summary_large_image">
-<script>location.replace({json.dumps(to)})</script>
+<script>try{{sessionStorage.setItem('km_ref',document.referrer)}}catch(e){{}}var t={json.dumps(to)},i=t.indexOf('#');location.replace(i<0?t+location.search:t.slice(0,i)+location.search+t.slice(i))</script>
 </head><body><p><a href="{e(to)}">{e(name)} 자세히 보기</a></p></body></html>
 '''
 
