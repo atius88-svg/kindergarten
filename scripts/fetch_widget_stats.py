@@ -40,6 +40,10 @@ class Skip(Exception):
     """설정이 없어 건너뜀"""
 
 
+class Unavailable(Exception):
+    """비공식 경로라 못 읽을 수 있음: 알리기만 하고 실행을 실패로 치지 않음(매시간 실패 메일 방지)"""
+
+
 def env(name):
     v = os.environ.get(name, '').strip()
     if not v:
@@ -119,10 +123,12 @@ def blog_post():
 
 def blog_visitors(today):
     """공식 API가 아님: 블로그에 공개된 방문자 수. 비공개로 해 두었거나 네이버가 바꾸면 실패한다."""
-    root = ET.fromstring(http(f'https://blog.naver.com/NVisitorgp4Ajax.naver?blogId={BLOG_ID}'))
+    raw = http(f'https://blog.naver.com/NVisitorgp4Ajax.naver?blogId={BLOG_ID}').strip()  # 앞에 빈 줄이 있으면 XML로 못 읽음
+    if b'<visitorcnt' not in raw:
+        kind = '빈 응답' if not raw else 'HTML' if b'<html' in raw[:2000].lower() else '다른 형식'
+        raise Unavailable(f'방문자 수 없음({kind}, {len(raw)}바이트)')
+    root = ET.fromstring(raw)
     days = {e.get('id'): int(e.get('cnt')) for e in root.iter('visitorcnt')}
-    if not days:
-        raise ValueError('방문자 수 비공개')
     return {'day': today, 'visitors': days.get(today.replace('-', ''), 0)}
 
 
@@ -193,6 +199,8 @@ def collect(old, now):
             print(f'성공  {key} {label}')
         except Skip as e:
             print(f'건너뜀 {key} {label}: {e}')
+        except Unavailable as e:
+            print(f'못 읽음 {key} {label}: {e}')
         except Exception as e:
             failed += 1
             print(f'실패  {key} {label}: {reason(e)}')
