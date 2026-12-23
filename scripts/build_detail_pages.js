@@ -6,6 +6,7 @@
 // - 앱이 상세를 열 때 따로 받는 것(어린이집 보완 권고·영역별 평가 전문, 유치원 특성화 프로그램)은 미리 채워 넣는다.
 // - 비교함·공유 버튼(자바스크립트 필요)은 '지도에서 주변과 비교하기' 링크로 바꾸고, 반경 1km 가까운 곳 목록과 카카오 정적 지도를 덧붙인다.
 // - sitemap.xml: 첫 화면 + k/ + d/ 를 새로 쓴다.
+//   → 이 스크립트 다음에 node scripts/build_area_pages.js 를 실행해야 지역 목록 링크와 area/ 주소가 다시 붙는다.
 // - 대상에서 빠진 곳의 옛 페이지는 지운다(한꺼번에 20% 넘으면 멈추고 알림, 일부러면 --prune).
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { JSDOM } = require('jsdom');
