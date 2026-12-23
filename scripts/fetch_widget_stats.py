@@ -91,20 +91,37 @@ def source_key(name):
     return next((k for k, p in SOURCES if re.search(p, name.lower())), 'other')
 
 
-def site(today):
+def compare(run, today, hour):
+    """어제 같은 시간대와의 차이. GA4 당일 집계는 몇 시간 늦으므로, 오늘 자료가 들어온 마지막 시간까지만 양쪽을 같이 자른다."""
+    metrics = [{'name': 'activeUsers'}, {'name': 'screenPageViews'}]
+    yesterday = (datetime.strptime(today, '%Y-%m-%d') - timedelta(days=1)).strftime('%Y-%m-%d')
+    rows = run([{'dateRanges': [{'startDate': today, 'endDate': today}], 'dimensions': [{'name': 'hour'}], 'metrics': metrics}])[0].get('rows', [])
+    last = max((int(x['dimensionValues'][0]['value']) for x in rows), default=-1)
+    last = min(last, hour - 1)  # 아직 안 끝난 시간은 뺀다
+    if last < 0:
+        return None
+    hours = {'filter': {'fieldName': 'hour', 'inListFilter': {'values': [f'{h:02d}' for h in range(last + 1)]}}}
+    a, b = ([int(v['value']) for v in x['rows'][0]['metricValues']] if x.get('rows') else [0, 0] for x in run(
+        [{'dateRanges': [{'startDate': d, 'endDate': d}], 'metrics': metrics, 'dimensionFilter': hours} for d in (today, yesterday)]))
+    return {'day': today, 'untilHour': last + 1, 'visitors': a[0] - b[0], 'views': a[1] - b[1]}
+
+
+def site(now):
+    today, hour = now.strftime('%Y-%m-%d'), now.hour
     prop, sa = env('GA_PROPERTY_ID'), json.loads(env('GA_SERVICE_ACCOUNT'))
     day = [{'startDate': today, 'endDate': today}]
-    r = json.loads(http(f'https://analyticsdata.googleapis.com/v1beta/properties/{prop}:batchRunReports', {'requests': [
+    auth = {'Authorization': 'Bearer ' + google_token(sa)}
+    run = lambda reqs: json.loads(http(f'https://analyticsdata.googleapis.com/v1beta/properties/{prop}:batchRunReports', {'requests': reqs}, auth))['reports']
+    total, by = run([
         {'dateRanges': day, 'metrics': [{'name': 'activeUsers'}, {'name': 'screenPageViews'}]},
         {'dateRanges': day, 'dimensions': [{'name': 'sessionSource'}], 'metrics': [{'name': 'sessions'}], 'limit': 1000},
-    ]}, {'Authorization': 'Bearer ' + google_token(sa)}))
-    total, by = r['reports']
+    ])
     vals = [int(v['value']) for v in total['rows'][0]['metricValues']] if total.get('rows') else [0, 0]
     src = {}
     for row in by.get('rows', []):
         k = source_key(row['dimensionValues'][0]['value'])
         src[k] = src.get(k, 0) + int(row['metricValues'][0]['value'])
-    return {'day': today, 'visitors': vals[0], 'views': vals[1], 'sources': src}
+    return {'day': today, 'visitors': vals[0], 'views': vals[1], 'sources': src, 'change': compare(run, today, hour)}
 
 
 # ---------- SNS ----------
@@ -172,8 +189,7 @@ def reason(e):
 
 
 def collect(old, now):
-    today = now.astimezone(KST).strftime('%Y-%m-%d')
-    parts = [('site', '방문', lambda: site(today)), ('blog', '마지막 글', blog_post),
+    parts = [('site', '방문', lambda: site(now.astimezone(KST))), ('blog', '마지막 글', blog_post),
              ('instagram', '마지막 글', instagram_post), ('instagram', '팔로워', instagram_followers), ('instagram', '조회', instagram_views),
              ('threads', '마지막 글', threads_post), ('threads', '팔로워', threads_followers), ('threads', '조회', threads_views)]
     out, failed = {k: dict(old.get(k) or {}) for k in ('site', 'blog', 'instagram', 'threads')}, 0
