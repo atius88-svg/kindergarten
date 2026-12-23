@@ -3,7 +3,7 @@ name: 위젯 현황 숫자 수집
 # 숫자는 저장소에 커밋하지 않고 secret gist에만 저장한다. 설정 방법은 scripts/fetch_widget_stats.py 맨 위 설명.
 on:
   schedule:
-    - cron: '23 * * * *'    # 매시간
+    - cron: '7,27,47 * * * *'  # 20분마다 예약: GitHub가 예약을 자주 늦추거나 건너뛰어 넉넉히 건다
     - cron: '41 18 * * 1'   # 매주 화요일 03:41 (한국시간) — 인스타·스레드 토큰 연장
   workflow_dispatch:
     inputs:
