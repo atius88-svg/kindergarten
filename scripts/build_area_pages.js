@@ -16,8 +16,8 @@ const href = (g) => encodeURIComponent(slug(g)) + '.html';
 const isSeoul = (g) => /구$/.test(g) && !/\s/.test(g);  // 경기는 '성남 분당구'처럼 시 이름이 붙거나 시·군으로 끝남
 
 const KINDS = {
-  k: { noun: '유치원', mode: 'kg', what: '원비·정원·내년 빈자리', home: '../../' },
-  d: { noun: '어린이집', mode: 'dc', what: '입소 대기·평가·정원', home: '../../dc/' },
+  k: { noun: '유치원', mode: 'kg', what: '원비·정원·내년 빈자리', obj: '를', home: '../../' },
+  d: { noun: '어린이집', mode: 'dc', what: '입소 대기·평가·정원', obj: '을', home: '../../dc/' },
 };
 const MARK_A = '<!--area-->', MARK_B = '<!--/area-->';
 
@@ -68,7 +68,7 @@ ${body}
 function areaPage(dir, K, gu, rows, hasOther) {
   const other = dir === 'k' ? 'd' : 'k';
   const list = rows.map((r) => `<a class="crow nr" href="../../${dir}/${r.f}"><div class="ck"><div><span class="k">${esc(r.name)}</span><span class="sub">${esc(sub(r))}</span></div></div></a>`).join('\n');
-  const body = `<p class="dlead">${esc(gu)}에 있는 ${K.noun} ${rows.length}곳이에요. 이름을 누르면 ${K.what}를 볼 수 있어요.</p>
+  const body = `<p class="dlead">${esc(gu)}에 있는 ${K.noun} ${rows.length}곳이에요. 이름을 누르면 ${K.what}${K.obj} 볼 수 있어요.</p>
 <a class="dcta" href="${K.home}">지도에서 ${esc(gu)} ${K.noun} 비교하기</a>
 <div class="ccard alist"><div class="ct">${esc(gu)} ${K.noun} 전체 (가나다순)</div>
 ${list}
@@ -76,7 +76,7 @@ ${list}
 <p class="aswitch">${hasOther ? `<a href="../${other}/${href(gu)}">${esc(gu)} ${KINDS[other].noun} 목록</a> · ` : ''}<a href="../">다른 지역 보기</a></p>`;
   return shell({
     title: `${gu} ${K.noun} ${rows.length}곳 ${K.what} | 킨더맵`,
-    desc: `${gu} ${K.noun} ${rows.length}곳의 ${K.what}를 한 페이지에서 확인하세요. ${rows.slice(0, 5).map((r) => r.name).join(', ')} 등.`.slice(0, 160),
+    desc: `${gu} ${K.noun} ${rows.length}곳의 ${K.what}${K.obj} 한 페이지에서 확인하세요. ${rows.slice(0, 5).map((r) => r.name).join(', ')} 등.`.slice(0, 160),
     url: `${SITE}area/${dir}/${encodeURIComponent(slug(gu))}.html`,
     h1: `${gu} ${K.noun}`, css: `../../${dir}/app.css`, home: K.home, noun: K.noun, body, mode: K.mode,
   });
