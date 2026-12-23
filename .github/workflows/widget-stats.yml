@@ -1,0 +1,41 @@
+name: 위젯 현황 숫자 수집
+
+# 숫자는 저장소에 커밋하지 않고 secret gist에만 저장한다. 설정 방법은 scripts/fetch_widget_stats.py 맨 위 설명.
+on:
+  schedule:
+    - cron: '23 * * * *'    # 매시간
+    - cron: '41 18 * * 1'   # 매주 화요일 03:41 (한국시간) — 인스타·스레드 토큰 연장
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: '숫자 수집 대신 토큰 연장'
+        type: boolean
+        default: false
+
+concurrency:
+  group: widget-stats
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/fetch_widget_stats.py ${{ (inputs.refresh || github.event.schedule == '41 18 * * 1') && '--refresh' || '' }}
+        env:
+          GH_REPO: ${{ github.repository }}
+          WIDGET_GH_TOKEN: ${{ secrets.WIDGET_GH_TOKEN }}
+          WIDGET_GIST_ID: ${{ secrets.WIDGET_GIST_ID }}
+          GA_PROPERTY_ID: ${{ secrets.GA_PROPERTY_ID }}
+          GA_SERVICE_ACCOUNT: ${{ secrets.GA_SERVICE_ACCOUNT }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
